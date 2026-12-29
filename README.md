@@ -1,9 +1,4 @@
-# HAP TW Preview
-
-Independent test environment for TW HAP Tactical Suite A.113 RC11 FIX1. Not the stable A.107 production site.
-
-Source: `pr0m4xinept-collab/HAP-TW---Calculator`, `preview/A113-RC11-FIX1`, commit `eca44e5baf696585cd72b2ecbaefab669e6ca974`.
-
-Expected SHA-256 of index.html: `2a1b8b29ba767609b0c6ee4a751dcbfab5334c8489029637ad8cb5e8617aefc8`.
-
-Test using a separate browser profile or private window to avoid sharing site-origin local storage with the official GitHub Pages app.
+# HAP TW Preview — A.113 RC13 Tactical Board
+Independent testing repository. A107 production is not modified. Backup branch: backup/A113-RC11-FIX1.
+RC13 adds adjustable smoothing, irregular transparent territorial outlines, curved arrows, text balloons, object edits, duplicate, move, resize and optional geometric conversion. Coordinates and text sizes remain tied to map zoom. Legacy annotation keys and type formats retained; new styles are optional fields. Plan export and integral backup remain.
+The development branch is the candidate; do not promote to main before the browser and static checks succeed. Use a separate browser profile to avoid local-storage sharing with the official site. Absolutely no real game attacks are sent.
