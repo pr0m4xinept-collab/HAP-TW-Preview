@@ -58,6 +58,8 @@ def run(path, executable):
                 print('PASS RC10 browser synchronization with synthetic XML, official-speed interpretation, and no truncation on world change')
             seed=page.evaluate("""async()=>{const host='pt119.tribalwars.com.pt',time=Date.now()-10000,raw={ally:'10,TestOwn,OWN,1,1,100,100,1\\n20,TestOther,OTHER,1,1,200,200,2\\n',player:'100,TestPlayer,10,1,100,1\\n200,OtherPlayer,20,1,200,2\\n',village:'1,TestVillage,10,20,100,100,0\\n2,OtherVillage,11,21,200,200,0\\n3,Barbarian,12,22,0,50,0\\n'};localStorage.setItem('hap-ci-check','original');return await new Promise((ok,no)=>{const r=indexedDB.open('hap-tribos-mapper-v1',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('worlds'))r.result.createObjectStore('worlds')};r.onerror=()=>no(r.error);r.onsuccess=()=>{const d=r.result,t=d.transaction('worlds','readwrite');t.objectStore('worlds').put({raw,time,world:host,source:'manual'},host);t.oncomplete=()=>{d.close();ok(true)};t.onerror=()=>no(t.error)}})}""")
             assert seed
+            if 'function hapDropRelation(' in source:
+                page.evaluate("""()=>localStorage.setItem('hap-tribos-mapper-v1:pt119.tribalwars.com.pt:100:watch',JSON.stringify({version:1,tribes:{20:{tag:'OTHER',relation:'watch',note:'Keep note',samples:[]}}}))""")
             page.locator('[data-view="mapper"]').first.click()
             page.locator('#hapMapStart').evaluate('(el)=>el.open=true')
             page.locator('#hapMapHost').fill('pt119.tribalwars.com.pt');page.locator('#hapMapPlayer').fill('100')
@@ -126,6 +128,45 @@ def run(path, executable):
             frame.locator('[data-id="top"]').evaluate('(el)=>el.click()')
             page.wait_for_function("()=>document.querySelector('#hapMapFrame').contentDocument.body.innerText.includes('OWN')",timeout=15000)
             print('PASS actual iframe loads 3 synthetic villages from real IndexedDB; Top 10 opens')
+            if 'function hapDropRelation(' in source:
+                group=lambda name:frame.locator('.hm-a93group[data-group="'+name+'"]')
+                chip=lambda name:group(name).locator('[data-tribe-id="20"]')
+                chip('other').wait_for(state='visible',timeout=15000)
+                group('other').scroll_into_view_if_needed()
+                def persisted():
+                    return page.evaluate("""()=>{const p='hap-tribos-mapper-v1:pt119.tribalwars.com.pt:100';return {watch:JSON.parse(localStorage.getItem(p+':watch')).tribes['20'],profile:localStorage.getItem(p),plans:Object.entries(localStorage).filter(([k])=>k.endsWith(':strategic-command-v202'))}}""")
+                baseline=persisted()
+                def move(src,dst,right=True):
+                    source=chip(src) if right else chip(src).locator('.hm-hap-draggrip')
+                    source.scroll_into_view_if_needed()
+                    a=source.bounding_box();b=group(dst).bounding_box()
+                    assert a and b,(a,b)
+                    button='right' if right else 'left'
+                    page.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2)
+                    page.mouse.down(button=button)
+                    page.mouse.move(b['x']+b['width']/2,b['y']+b['height']/2,steps=12)
+                    page.mouse.up(button=button)
+                    chip(dst).wait_for(state='visible',timeout=5000)
+                    page.wait_for_timeout(500)
+                move('other','ally')
+                assert persisted()['watch']['relation']=='ally'
+                move('ally','enemy',False)
+                assert persisted()['watch']['relation']=='enemy'
+                move('enemy','other')
+                assert persisted()['watch']['relation']=='watch'
+                after=persisted()
+                assert after['watch']==baseline['watch'],(baseline,after)
+                assert after['plans']==baseline['plans']
+                assert after['profile']==baseline['profile']
+                assert group('ally').locator('[data-tribe-id="10"]').count()==1
+                assert not group('ally').locator('[data-tribe-id="10"] .hm-hap-draggrip').count()
+                a=chip('other').bounding_box()
+                page.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2)
+                page.mouse.down(button='right')
+                page.mouse.move(5,5,steps=12)
+                page.mouse.up(button='right')
+                assert persisted()==after
+                print('PASS FIX5 actual right-button and grip drag, all groups, empty destination, cancel outside, same notes/history/preferences/plans, own tribe protected')
             # Trigger the existing backup export using the actual UI; check downloaded JSON.
             details=page.locator('details').filter(has=page.locator('[data-a="save"]')).last
             details.locator('summary').first.evaluate('(el)=>{if(!el.parentElement.open)el.click()}')
