@@ -3,7 +3,7 @@
 const doc=document,nav=doc.getElementById('hapNav');if(!nav||doc.getElementById('hap95RecLaunch'))return;
 const launcher=doc.createElement('a');launcher.id='hap95RecLaunch';launcher.href=new URL('recorder.html',location.href).href;
 launcher.target='_blank';launcher.rel='noopener noreferrer';launcher.setAttribute('data-hap27-ignore','1');
-const localize=()=>{const pt=doc.documentElement.lang.startsWith('pt');launcher.textContent=pt?'🎥 Gravador MVR':'🎥 MVR Recorder';launcher.title=pt?'Abrir gravador e editor num separador independente':'Open recorder and editor in a separate tab';};
+const localize=()=>{const pt=doc.documentElement.lang.startsWith('pt');const tr=window.HAP95Text;launcher.textContent='🎥 '+(tr?.('Gravador MVR','MVR Recorder')||(pt?'Gravador MVR':'MVR Recorder'));launcher.title=tr?.('Abrir gravador e editor num separador independente','Open recorder and editor in a separate tab')||(pt?'Abrir gravador e editor num separador independente':'Open recorder and editor in a separate tab');};
 launcher.style.cssText='display:inline-flex;align-items:center;justify-content:center;padding:6px 9px;border:1px solid #aa8752;border-radius:6px;font-weight:700;color:inherit;text-decoration:none;white-space:nowrap';
 (nav.querySelector('.hap-util')||nav).append(launcher);localize();new MutationObserver(localize).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
 const open=()=>window.open(launcher.href,'_blank','noopener,noreferrer');

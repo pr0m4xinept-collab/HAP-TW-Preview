@@ -1,13 +1,62 @@
 """Replace only the legacy screen-recorder script in a generated suite; preserve source."""
 from pathlib import Path
-import hashlib
+import hashlib, json, re
+from html.parser import HTMLParser
 root=Path(__file__).resolve().parents[1]
 MVR_HASH='c4bf0df0b6fb1986db7dcc462911234152205dcbffe3391e5c16d657e25cbceb'
 BASE_HASH='525f50d892b9a770c6f0f0d3701235daa0c41cce6edba540dd309ebf433cc453'
-def recorder_bytes():
+def original_recorder_bytes():
     raw=(root/'modules/mvr/recorder.html').read_bytes()
     assert hashlib.sha256(raw).hexdigest()==MVR_HASH,'MVR source changed; review and update checksum explicitly.'
     return raw
+class RecorderCatalog(HTMLParser):
+    def __init__(self):
+        super().__init__();self.skip=0;self.keys=set()
+    def add(self,value):
+        value=re.sub(r'\s+',' ',value).strip()
+        if 1<len(value)<=2000 and re.search(r'[A-Za-zÀ-ÿ]',value):self.keys.add(value)
+    def handle_starttag(self,tag,attrs):
+        if tag in ('script','style','svg'):self.skip+=1
+        if not self.skip:
+            for k,v in attrs:
+                if k in ('title','aria-label','placeholder','alt') and v:self.add(v)
+    def handle_endtag(self,tag):
+        if tag in ('script','style','svg'):self.skip-=1
+    def handle_data(self,data):
+        if not self.skip:self.add(data)
+def config():
+    parser=RecorderCatalog();parser.feed(original_recorder_bytes().decode('utf-8'))
+    en=json.loads((root/'modules/mvr/i18n-en.json').read_text())
+    parser.keys.update(en)
+    parser.keys.add('Abrir gravador e editor num separador independente')
+    return {'keys':sorted(parser.keys),'en':en,'languages':['pt-PT','pt-BR','en','de','es','fr','it','nl','pl','cs','sk','ro','hu','da','sv','nb','fi','el','tr','ru','uk','hr','sl','ar','th']}
+def js(obj):
+    return json.dumps(obj,ensure_ascii=True,separators=(',',':')).replace('</','<\\/')
+def recorder_bytes():
+    raw=original_recorder_bytes().decode('utf-8')
+    marker='</body>'
+    assert raw.count(marker)==1
+    c=config();payload={'keys':c['keys'],'languages':c['languages']}
+    code='window.MVR_I18N_CONFIG='+js(payload)+';\n'+(root/'src/mvr-i18n.js').read_text()
+    return raw.replace(marker,'<script>\n'+code+'\n</script>'+marker).encode('utf-8')
+def integrate_i18n(out):
+    c=config()
+    # Augment the existing fixed catalogue before the initial language application and pack import.
+    marker="function apply(note=''){let newKeys=false;"
+    assert out.count(marker)==1
+    bridge="""
+const mvrCatalog=CATALOG,mvrEnglish=ENGLISH;
+for(const k of mvrCatalog){if(!STATIC.includes(k))STATIC.push(k);if(mvrEnglish[k]&&!CORE.en[k])CORE.en[k]=mvrEnglish[k];}
+function publishMvrLanguage(l){
+  const native=nativeTable(l), fallback=CORE.en||{}, dict=Object.create(null);
+  for(const k of mvrCatalog){const value=l==='pt-PT'?null:(native[k]||(l==='pt-BR'?null:fallback[k]));if(typeof value==='string'&&value.trim())dict[k]=value;}
+  try{const key='hap.mvr.i18n.v1:'+new URL('recorder.html',location.href).pathname;const packet=JSON.stringify({language:l,dict});if(localStorage.getItem(key)!==packet)localStorage.setItem(key,packet);}catch{}
+}
+""".replace('CATALOG',js(c['keys'])).replace('ENGLISH',js(c['en']))
+    out=out.replace(marker,bridge+marker,1)
+    marker='a95CurrentTable=t;agent.apply(effective,t);'
+    assert out.count(marker)==1
+    return out.replace(marker,'a95CurrentTable=t;publishMvrLanguage(effective);agent.apply(effective,t);',1)
 def integrate(out):
     marker="style.id='hap95RecorderStyle'"
     assert out.count(marker)==1
@@ -17,7 +66,7 @@ def integrate(out):
     old='frame.hapOpenRecorder=async()=>{if(a32Active())await a32Toggle();window.HAP95Recorder?.open();};'
     new='frame.hapOpenRecorder=()=>{window.HAP95Recorder?.open();};'
     assert out.count(old)==1
-    return out.replace(old,new,1)
+    return integrate_i18n(out.replace(old,new,1))
 if __name__=='__main__':
     data=(root/'assets/index.html').read_bytes()
     assert hashlib.sha256(data).hexdigest()==BASE_HASH
@@ -28,10 +77,10 @@ if __name__=='__main__':
     # Release badge is presentation only; storage keys and settings are unchanged.
     old='V2.00-A.113 RC13 FIX6 · Tactical Board · 2026</title>'
     assert html.count(old)==1
-    html=html.replace(old,'V2.00-A.113 RC14 MVR Preview · Tactical Board · 2026</title>',1)
+    html=html.replace(old,'V2.00-A.113 RC14 MVR i18n Candidate · Tactical Board · 2026</title>',1)
     old='V2.00-A.113 · 2026</small>'
     assert html.count(old)==1
-    html=html.replace(old,'V2.00-A.113 RC14 MVR Preview · 2026</small>',1)
+    html=html.replace(old,'V2.00-A.113 RC14 MVR i18n Candidate · 2026</small>',1)
     html=html.replace('Backup integral · A.113 RC13</summary>','Backup integral · A.113 RC14 MVR</summary>',1)
     (out/'index.html').write_text(html,encoding='utf-8')
     (out/'recorder.html').write_bytes(recorder_bytes())

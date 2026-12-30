@@ -1,5 +1,5 @@
 """Static preflight; never deploys, reads no credentials and prints no config values."""
-import argparse, json, re
+import argparse, json, re, runpy
 from pathlib import Path
 from urllib.parse import urlparse
 root=Path(__file__).resolve().parents[1]
@@ -34,7 +34,7 @@ def check(p,a,example=False):
     artifact=folder/'private.html'
     need(artifact.is_file() and not artifact.is_symlink() and artifact.read_bytes()==(root/'assets/private.html').read_bytes(),'Generated protected artifact mismatch')
     rec=folder/'recorder.html'
-    need(rec.is_file() and not rec.is_symlink() and rec.read_bytes()==(root/'modules/mvr/recorder.html').read_bytes(),'MVR artifact mismatch')
+    need(rec.is_file() and not rec.is_symlink() and rec.read_bytes()==runpy.run_path(str(root/'tools/integrate-recorder.py'))['recorder_bytes'](),'MVR artifact mismatch')
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--example',action='store_true',help='validate the safe template, not deploy readiness')

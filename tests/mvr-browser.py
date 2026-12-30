@@ -20,7 +20,7 @@ def main(executable):
         page.goto(origin+'/index.html',wait_until='domcontentloaded',timeout=60000)
         page.wait_for_selector('#hap95RecLaunch',state='attached',timeout=30000)
         assert page.locator('#hap95RecPanel').count()==0
-        assert 'RC14 MVR Preview' in page.title()
+        assert 'RC14 MVR i18n Candidate' in page.title()
         page.evaluate("localStorage.setItem('hap-mvr-integration-test','preserved')")
         with context.expect_page(timeout=15000) as opened:
             page.locator('#hap95RecLaunch').click()
@@ -34,6 +34,18 @@ def main(executable):
         assert rec.locator('#source').count()==1
         assert rec.locator('#gifStudioOpen').count()==1
         rec.locator('#viewComplete').click()
+        # Real Suite preference, same recorder tab, no capture or reload.
+        assert rec.locator('#choose').inner_text()=='Selecionar fonte'
+        page.evaluate("document.getElementById('h35Auto').checked=false;const s=document.getElementById('h27Language');s.value='en';s.dispatchEvent(new Event('change',{bubbles:true}))")
+        expect(rec.locator('#choose')).to_have_text('Select source',timeout=15000)
+        expect(rec.locator('#captureType option[value=monitor]')).to_have_text('Entire screen · switch between apps')
+        assert rec.locator('#captureType').input_value()=='monitor'
+        rec.locator('#recordingLabel').fill('Selecionar fonte')
+        page.evaluate("const s=document.getElementById('h27Language');s.value='pt-PT';s.dispatchEvent(new Event('change',{bubbles:true}))")
+        expect(rec.locator('#choose')).to_have_text('Selecionar fonte',timeout=15000)
+        assert rec.locator('#recordingLabel').input_value()=='Selecionar fonte'
+        assert rec.locator('#captureType').input_value()=='monitor'
+        assert rec.evaluate('document.documentElement.lang')=='pt-PT'
         assert page.evaluate("localStorage.getItem('hap-mvr-integration-test')")=='preserved'
         assert page.url==origin+'/index.html'
         assert not errors,errors

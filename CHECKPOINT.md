@@ -41,3 +41,9 @@
 - Build público de pré-visualização: python tools/integrate-recorder.py gera recorder-preview/index.html e recorder.html; não contém camada privada; não publicar sem aprovação. Lançador Tampermonkey 0.2.0 abre portal com foco no MVR após autenticação. Sem captura automática.
 - Testes locais completos: 221 verificações HTTP simuladas, regressões de mapa/backup, sintaxe de todas as secções JS do MVR, checksums e preflight. Teste Chromium de abertura do MVR adicionado ao workflow; captura física, áudio, webcam, exportação e recuperação de gravações reais ainda necessitam validação no navegador do proprietário. Não há migração automática de IndexedDB entre domínios; guardar/exportar gravações anteriores antes de trocar.
 - Não houve publicação, alteração da main, alteração da A107 ou alojamento contratado. Configuração real de autenticação/Supabase/Cloudflare ainda pendente.
+
+## RC14 MVR i18n — development candidate (not published)
+- Single language setting: fixed MVR UI catalogue added to the existing Suite translation/export/import flow, including automatic world language.
+- Same-origin, path-scoped localStorage packet contains only fixed UI text; existing MVR media engine and source bytes are unchanged.
+- Partial built-in English MVR pack plus existing Suite dictionaries, with original Portuguese fallback when no translation exists; not a claim of full 25-language coverage. Native browser translation availability varies. Floating panel and changing status strings require further coverage/physical testing.
+- Release gate: check round-trip language switching, existing settings and media option values, MVR original checksum and full regression suite; do not deploy automatically.
