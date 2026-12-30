@@ -64,6 +64,15 @@ def run(path, executable):
             page.locator('#hapMapOrigin').fill('010|020');page.locator('#hapMapOpen').click()
             page.wait_for_function("()=>document.querySelector('#hapMapFrame')?.contentWindow?.HAP_MAP_STARTUP?.state().count === 3",timeout=30000)
             frame=page.frame_locator('#hapMapFrame')
+            if 'hapProfilesRead' in source:
+                page.evaluate("""()=>localStorage.setItem('hap-tribos-mapper-v1:pt119.tribalwars.com.pt:0',JSON.stringify({selected:[10,20],colors:{10:'#ffaa00'}}))""")
+                page.locator('#hapProfiles').evaluate('(button)=>button.click()')
+                box=page.locator('dialog[open]').filter(has_text='Perfis guardados')
+                assert 'Perfil sem ID (0)' in box.inner_text()
+                assert '2 tribos' in box.inner_text()
+                box.get_by_text('Fechar',exact=True).click()
+                assert page.evaluate("JSON.parse(localStorage.getItem('hap-tribos-mapper-v1:pt119.tribalwars.com.pt:0')).selected.length===2")
+                print('PASS saved profile discovery is read-only')
             if 'hapFreshMap' in source:
                 assert page.locator('#hapFreshMap').count()==1
                 context.set_offline(True)
