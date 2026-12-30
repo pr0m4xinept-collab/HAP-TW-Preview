@@ -154,6 +154,27 @@ def run(path, executable):
                     page.wait_for_timeout(500)
                 move('other','ally')
                 assert persisted()['watch']['relation']=='ally'
+                if 'function hapAllyHalo(' in source:
+                    def halo_pixels():
+                        return page.evaluate("""()=>{const c=document.querySelector('#hapMapFrame').contentDocument.querySelector('[data-id="canvas"]'),p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<p.length;i+=4)if(p[i]>=128&&p[i]<=165&&p[i+1]>=245&&p[i+2]>=220)n++;return n}""")
+                    page.wait_for_timeout(300)
+                    count_on=halo_pixels()
+                    chip('ally').click(button='right')
+                    modal=frame.locator('#hap79AllianceDialog')
+                    mode=modal.locator('#hapAllyHaloMode')
+                    mode.wait_for(state='visible')
+                    assert mode.input_value()=='halo'
+                    mode.select_option('off')
+                    page.wait_for_timeout(300)
+                    count_off=halo_pixels()
+                    print('FIX6 real canvas halo pixels:',count_on,count_off,flush=True)
+                    assert count_on>count_off,(count_on,count_off)
+                    mode.select_option('presence')
+                    assert page.evaluate("""()=>JSON.parse(localStorage.getItem('hap-tribos-mapper-v1:pt119.tribalwars.com.pt:100:diplomacy-a79')).haloMode==='presence'""")
+                    mode.select_option('halo')
+                    modal.get_by_text('Fechar',exact=True).click()
+                    assert persisted()['watch']['relation']=='ally'
+                    print('PASS FIX6 real canvas halo toggles independently and diplomacy display mode persists')
                 move('ally','enemy',False)
                 assert persisted()['watch']['relation']=='enemy'
                 move('enemy','other')
