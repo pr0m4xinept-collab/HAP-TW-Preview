@@ -32,13 +32,45 @@ def config():
     return {'keys':sorted(parser.keys),'en':en,'languages':['pt-PT','pt-BR','en','de','es','fr','it','nl','pl','cs','sk','ro','hu','da','sv','nb','fi','el','tr','ru','uk','hr','sl','ar','th']}
 def js(obj):
     return json.dumps(obj,ensure_ascii=True,separators=(',',':')).replace('</','<\\/')
+def appearance_assets():
+    raw=original_recorder_bytes().decode('utf-8')
+    css=(root/'src/shared-appearance.css').read_text()
+    palettes=json.loads((root/'modules/mvr/appearance.json').read_text())
+    # Reuse the original MVR wallpaper art and styles, not a second approximation.
+    start=raw.index('/* MVR original procedural wallpaper collection;')
+    end=raw.index('</style>',start)
+    chromatic=raw.index('<style id="mvrChromaticObelisk">')+len('<style id="mvrChromaticObelisk">')
+    wallpaper_css=raw[start:end]+raw[chromatic:raw.index('</style>',chromatic)]
+    wallpaper=raw[raw.index('<body>')+len('<body>'):raw.index('<header class="mvr-header">')]
+    code='window.HAP_APPEARANCE_PALETTES='+js(palettes)+';\n'+(root/'src/shared-appearance.js').read_text()
+    return css,wallpaper_css,wallpaper,code
+def integrate_appearance(out,recorder=False):
+    css,wallpaper_css,wallpaper,code=appearance_assets()
+    if not recorder:
+        out=out.replace('<body>','<body>'+wallpaper,1)
+        css=wallpaper_css+'\n'+css
+        # Report is sandboxed with an opaque origin: theme ID only, never weaken sandbox.
+        marker='iframe.srcdoc='
+        pos=out.index(marker)+len(marker)
+        report,n=json.JSONDecoder().raw_decode(out[pos:])
+        report_css=(root/'src/report-appearance.css').read_text()
+        palette=json.loads((root/'modules/mvr/appearance.json').read_text())
+        report_js="""(()=>{const palettes=PALETTES,keys=['bg','panel','line','well','text','muted','accent','raised'];window.addEventListener('message',e=>{if(e.source!==window.parent||e.data?.type!=='hap-ui-appearance'||!Object.hasOwn(palettes,e.data.theme))return;const r=document.documentElement,p=palettes[e.data.theme];r.dataset.hapTheme=e.data.theme;keys.forEach((v,i)=>r.style.setProperty('--hap-'+v,p[i+1]));});})();""".replace('PALETTES',js(palette))
+        end=report.rfind('</body>')
+        assert end>=0 and report[end:].startswith('</body></html>')
+        report=report[:end]+'<style>'+report_css+'</style><script>'+report_js+'</script>'+report[end:]
+        out=out[:pos]+js(report)+out[pos+n:]
+    # Suite embeds HTML in strings. Append only at the actual terminal body.
+    a=out.rfind('</body>')
+    assert a>=0 and out[a:].startswith('</body></html>')
+    return out[:a]+'<style id="hap-shared-appearance">'+css+'</style><script>'+code+'</script>'+out[a:]
 def recorder_bytes():
     raw=original_recorder_bytes().decode('utf-8')
     marker='</body>'
     assert raw.count(marker)==1
     c=config();payload={'keys':c['keys'],'languages':c['languages']}
     code='window.MVR_I18N_CONFIG='+js(payload)+';\n'+(root/'src/mvr-i18n.js').read_text()
-    return raw.replace(marker,'<script>\n'+code+'\n</script>'+marker).encode('utf-8')
+    return integrate_appearance(raw.replace(marker,'<script>\n'+code+'\n</script>'+marker),True).encode('utf-8')
 def integrate_i18n(out):
     c=config()
     # Augment the existing fixed catalogue before the initial language application and pack import.
@@ -66,7 +98,7 @@ def integrate(out):
     old='frame.hapOpenRecorder=async()=>{if(a32Active())await a32Toggle();window.HAP95Recorder?.open();};'
     new='frame.hapOpenRecorder=()=>{window.HAP95Recorder?.open();};'
     assert out.count(old)==1
-    return integrate_i18n(out.replace(old,new,1))
+    return integrate_appearance(integrate_i18n(out.replace(old,new,1)))
 if __name__=='__main__':
     data=(root/'assets/index.html').read_bytes()
     assert hashlib.sha256(data).hexdigest()==BASE_HASH
@@ -77,10 +109,10 @@ if __name__=='__main__':
     # Release badge is presentation only; storage keys and settings are unchanged.
     old='V2.00-A.113 RC13 FIX6 · Tactical Board · 2026</title>'
     assert html.count(old)==1
-    html=html.replace(old,'V2.00-A.113 RC14 MVR i18n Candidate · Tactical Board · 2026</title>',1)
+    html=html.replace(old,'V2.00-A.113 RC14 MVR Unified Candidate · Tactical Board · 2026</title>',1)
     old='V2.00-A.113 · 2026</small>'
     assert html.count(old)==1
-    html=html.replace(old,'V2.00-A.113 RC14 MVR i18n Candidate · 2026</small>',1)
+    html=html.replace(old,'V2.00-A.113 RC14 MVR Unified Candidate · 2026</small>',1)
     html=html.replace('Backup integral · A.113 RC13</summary>','Backup integral · A.113 RC14 MVR</summary>',1)
     (out/'index.html').write_text(html,encoding='utf-8')
     (out/'recorder.html').write_bytes(recorder_bytes())

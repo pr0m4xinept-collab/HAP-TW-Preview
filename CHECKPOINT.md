@@ -47,3 +47,10 @@
 - Same-origin, path-scoped localStorage packet contains only fixed UI text; existing MVR media engine and source bytes are unchanged.
 - Partial built-in English MVR pack plus existing Suite dictionaries, with original Portuguese fallback when no translation exists; not a claim of full 25-language coverage. Native browser translation availability varies. Floating panel and changing status strings require further coverage/physical testing.
 - Release gate: check round-trip language switching, existing settings and media option values, MVR original checksum and full regression suite; do not deploy automatically.
+
+## RC14 MVR Unified Appearance — candidate (not published)
+- Single appearance control in Suite settings: 13 themes (original 12 MVR themes plus Tribal Wars Classic), decorative effects and motion; shared path-scoped preference synchronizes open tabs without reloading the recorder.
+- Common compact HAP header and typography-based Pr0m4xine credit. Original source header/logo retained in the untouched base and the generated document; only integrated presentation changes. The active module link never reloads a running recorder; returning to Suite opens a separate tab.
+- The Suite shares the original CSS living wallpapers, and map/report UI chrome follows the palette; map canvas and diplomacy/marker colours untouched. Report remains sandboxed (only theme ID message).
+- Default is Tribal Wars Classic to match the currently published Suite; existing standalone MVR theme preference is not overwritten. Original FX/motion preferences used when no shared preference yet.
+- Visual/physical validation and full i18n coverage remain release gates. No main changes or private deployment.

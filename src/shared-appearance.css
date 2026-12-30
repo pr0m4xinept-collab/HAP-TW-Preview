@@ -1,0 +1,63 @@
+/* Shared shell. Media surfaces, tactical canvas and user-selected map colours are not restyled. */
+html[data-hap-theme] {color-scheme:dark;--hap-danger:#ff9f9e;--hap-good:#9de8b0;--hap-on-accent:#101820}
+html[data-hap-theme="tw-classic"]{color-scheme:light;--hap-danger:#a12720;--hap-good:#36632d;--hap-on-accent:#fff9eb}
+html[data-hap-theme] body{font-family:Arial,sans-serif}
+.hap-suite-shell{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;width:100%;max-width:1480px;margin:0 auto;padding:18px 24px;color:var(--hap-text);background:var(--hap-panel);border-bottom:1px solid var(--hap-line);box-sizing:border-box}
+.hap-shell-brand{display:flex;align-items:center;gap:13px;min-width:0}
+.hap-shell-monogram{display:grid;place-items:center;flex:none;width:47px;height:47px;border:1px solid var(--hap-accent);border-radius:11px;background:var(--hap-well);color:var(--hap-accent);font-size:15px;font-weight:800;letter-spacing:.07em}
+.hap-shell-name{margin:0!important;font:700 clamp(18px,2.4vw,25px)/1.2 Arial,sans-serif!important;color:var(--hap-text)!important;text-shadow:none!important}
+.hap-shell-module{margin:4px 0 0;font-size:12px;color:var(--hap-muted);letter-spacing:.02em}
+.hap-shell-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hap-shell-actions a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:9px 13px;border:1px solid var(--hap-line);border-radius:7px;background:var(--hap-well);font-size:12px;font-weight:700;color:var(--hap-text);min-height:36px}
+.hap-shell-actions a:focus-visible,.hap-shell-actions a:hover{outline:2px solid var(--hap-accent);outline-offset:2px}
+.hap-shell-actions a[aria-current="page"]{background:var(--hap-accent);border-color:var(--hap-accent);color:var(--hap-on-accent)}
+.hap-shell-credit{border-left:1px solid var(--hap-line);padding-left:14px;display:grid;gap:3px;white-space:nowrap}
+.hap-shell-credit strong{font:600 16px/1.1 Georgia,serif;letter-spacing:.06em;color:var(--hap-accent)}
+.hap-shell-credit small{font:10px/1.2 Arial,sans-serif;color:var(--hap-muted);letter-spacing:.05em}
+#hap-appearance{margin:12px 0;padding:14px;border:1px solid var(--hap-line);border-radius:9px;background:var(--hap-panel);color:var(--hap-text)}
+#hap-appearance h3{margin:0 0 12px;color:var(--hap-text)}
+#hap-appearance .hap-appearance-grid{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#hap-appearance label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#hap-appearance select{min-width:160px;background:var(--hap-well);color:var(--hap-text);border:1px solid var(--hap-line);border-radius:5px;padding:7px}
+#hap-appearance .hap-swatches{display:flex;gap:4px;align-items:center}
+#hap-appearance .hap-swatches i{width:20px;height:20px;border:1px solid var(--hap-line);border-radius:50%}
+#hap-appearance p{margin:8px 0 0;font-size:12px;color:var(--hap-muted)}
+html.hap-layout-suite body>header.hap-brand{display:none!important}
+html.hap-layout-suite body>main{max-width:1480px}
+html.hap-layout-mvr body>header.mvr-header{display:none!important}
+html.hap-layout-mvr .hap-suite-shell #brandLive{color:var(--hap-text);background:var(--hap-well);border-color:var(--hap-line);margin:0}
+html.hap-layout-mvr body{background-color:var(--hap-bg);color:var(--hap-text)}
+html.hap-layout-mvr .panel{border-color:var(--hap-line)}
+html.hap-layout-mvr [role=dialog],html.hap-layout-mvr dialog{background:var(--hap-panel);color:var(--hap-text);border-color:var(--hap-line)}
+html.hap-layout-mvr[data-hap-theme="tw-classic"]{--bg:var(--hap-bg);--panel:var(--hap-panel);--line:var(--hap-line);--text:var(--hap-text);--muted:var(--hap-muted);--accent:var(--hap-accent);--well:var(--hap-well);--raised:var(--hap-raised);--pearl:var(--hap-text);--green:#36632d;--red:#a12720;--amber:#9a641e;--violet:#634a91}
+html.hap-layout-mvr[data-hap-theme="tw-classic"] body{background:var(--hap-bg)}
+html.hap-layout-mvr[data-hap-theme="tw-classic"] :is(.panel,.capture-panel,.previewbar,.layout-editor,.perf-info,.creator-panel,.backup-settings,.status,.memory,.pill,.mvr-essentials button){background:var(--hap-panel)!important;border-color:var(--hap-line)!important;color:var(--hap-text)!important}
+html.hap-layout-mvr[data-hap-theme="tw-classic"] :is(button:not(.danger):not(.record-button):not(.primary),select,input:not([type=color]),textarea){background:var(--hap-well);color:var(--hap-text);border-color:var(--hap-line)}
+html.hap-layout-mvr[data-hap-theme="tw-classic"] :is(.primary,#download){background:var(--hap-accent)!important;color:var(--hap-on-accent)!important;border-color:var(--hap-accent)!important}
+html.hap-layout-mvr[data-hap-theme="tw-classic"] :is(.settings-tabs button[aria-selected=true],.mvr-view-switch button[aria-pressed=true]){background:var(--hap-accent);color:var(--hap-on-accent)}
+html.hap-layout-mvr[data-hap-theme="tw-classic"] :is(#mvrEditor input,#mvrEditor select){background:var(--hap-well);color:var(--hap-text);border-color:var(--hap-line)}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) body{background:var(--hap-bg);color:var(--hap-text)}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(#hapNav,body>main>section,body>main>.hap-view-intro,.box,.note,.qp-hero,.q12-panel,.q13-manage,.e14-hero,.e14-card,.rp-note,.ua-intro,.tr15-box,.h19-intro,.h20-intro,.h20-credit-hero,.h20-credit-grid>div,.h19-grid>div,.rp-kpis>div,.ua-stat,.travel-metrics>div,.wp-metrics span,.pf-metrics span,.time-summary,.population-box){background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important;box-shadow:none}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(h1,h2,h3,h4,#hapActive,#wpSummary,.result,#btimeVillage){color:var(--hap-text)!important;border-color:var(--hap-line)!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(.muted,.pf-muted,footer,small){color:var(--hap-muted)!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(button,select,input:not([type=color]),textarea){background:var(--hap-well)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important;box-shadow:none!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(button[aria-selected=true],button[aria-pressed=true],.wp-primary,#pfSaveCurrent,#paFollow){background:var(--hap-accent)!important;color:var(--hap-on-accent)!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(th,td,tfoot,tr:nth-child(odd),tr:nth-child(even)){background:var(--hap-panel);color:var(--hap-text);border-color:var(--hap-line)}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(th,tfoot th,tfoot td,#build .costtotal,#build .time-total){background:var(--hap-raised)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(a,.resource-w){color:var(--hap-accent)!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(.bad,.travel-limit,.wp-world-unavailable){color:var(--hap-danger)!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(.good){color:var(--hap-good)!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(#build .resource-c){color:#f3ad7d!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(#build .resource-i){color:#c1cedc!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapNav .hap-util{border-color:var(--hap-line)}
+html.hap-layout-suite #hap95RecLaunch{background:var(--hap-well);color:var(--hap-text);border-color:var(--hap-line)!important}
+html.hap-layout-suite[data-hap-theme^="living-"] body{background:var(--hap-bg)}
+html[data-hap-fx="soft"] .hap-shell-monogram{box-shadow:0 0 8px color-mix(in srgb,var(--hap-accent) 20%,transparent)}
+html[data-hap-fx="premium"] .hap-shell-monogram,html[data-hap-fx="ultra"] .hap-shell-monogram{box-shadow:0 0 14px color-mix(in srgb,var(--hap-accent) 28%,transparent)}
+html[data-hap-motion="off"] .mvr-wallpaper::before,html[data-hap-motion="off"] .mvr-wallpaper::after{animation-play-state:paused!important}
+@media(max-width:700px){.hap-suite-shell{padding:12px;gap:10px}.hap-shell-brand{flex:1 1 100%}.hap-shell-credit{margin-left:auto}.hap-shell-actions{gap:4px}.hap-shell-actions a{padding:7px 8px}.hap-shell-monogram{width:41px;height:41px}}
+@media(prefers-reduced-motion:reduce){.hap-suite-shell *,.mvr-wallpaper::before,.mvr-wallpaper::after{animation:none!important;transition:none!important}}
+/* Same core palette on both modules, retaining MVR's specialty capture views and effects. */
+html.hap-layout-mvr[data-hap-theme]{--bg:var(--hap-bg);--panel:var(--hap-panel);--line:var(--hap-line);--text:var(--hap-text);--muted:var(--hap-muted);--accent:var(--hap-accent);--well:var(--hap-well);--raised:var(--hap-raised)}
+html.hap-layout-mvr[data-hap-theme] :is(.panel,.capture-panel){background:linear-gradient(145deg,var(--hap-raised),var(--hap-panel) 65%)!important;border-color:var(--hap-line)!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) body>main>section{background:linear-gradient(145deg,var(--hap-raised),var(--hap-panel) 65%)!important}

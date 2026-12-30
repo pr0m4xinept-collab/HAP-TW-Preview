@@ -27,3 +27,5 @@ jobs:
         run: python tests/portal-browser.py --executable "$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
       - name: MVR standalone recorder launch and browser UI
         run: python tests/mvr-browser.py --executable "$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+      - name: Generated public Preview functional regression
+        run: python tests/browser-smoke.py recorder-preview/index.html --executable "$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"

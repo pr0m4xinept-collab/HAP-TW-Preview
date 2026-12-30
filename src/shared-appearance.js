@@ -1,0 +1,88 @@
+/* One presentation preference per Suite directory. No recording/map data moves between tabs. */
+(()=>{'use strict';
+const palettes=window.HAP_APPEARANCE_PALETTES,root=document.documentElement;
+const isMvr=!!document.getElementById('mvrTheme');
+const base=new URL('./',location.href),key='hap.appearance.v1:'+base.pathname;
+const fx=['off','soft','premium','ultra'], vars=['bg','panel','line','well','text','muted','accent','raised'];
+const valid=s=>s&&Object.hasOwn(palettes,s.theme)&&fx.includes(s.fx)&&typeof s.motion==='boolean';
+let state={theme:'tw-classic',fx:'premium',motion:true};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function read(){try{const s=JSON.parse(localStorage.getItem(key));if(valid(s))state=s;else{const oldFx=localStorage.getItem('mvr.appearance.fx.v1'),oldMotion=localStorage.getItem('mvr-brand-motion-v1');if(fx.includes(oldFx))state.fx=oldFx;if(oldMotion!==null)state.motion=oldMotion==='1';}}catch{}}
+read();
+const node=(tag,id,cls,text)=>{const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+const labelNodes=[];
+function translated(e,pt,en=pt){labelNodes.push([e,pt,en]);e.textContent=pt;return e;}
+function link(id,pt,en,url,active){const a=translated(node('a',id),pt,en);a.href=url.href;if(active){a.setAttribute('aria-current','page');a.addEventListener('click',e=>e.preventDefault());}else{a.target='_blank';a.rel='noopener noreferrer';}return a;}
+const shell=node('div','hap-suite-shell','hap-suite-shell');shell.setAttribute('role','banner');shell.setAttribute('data-hap27-ignore','1');
+const brand=node('div',null,'hap-shell-brand'),mono=node('span',null,'hap-shell-monogram','HAP'),words=node('div');
+mono.setAttribute('aria-hidden','true');words.append(node('h1',null,'hap-shell-name','TW HAP Tactical Suite'),translated(node('p',null,'hap-shell-module'),isMvr?'MVR · Master Vanguard Recorder':'Centro de comando',isMvr?'MVR · Master Vanguard Recorder':'Command center'));
+brand.append(mono,words);const nav=node('div',null,'hap-shell-actions');
+const settings=new URL(base);settings.hash='hap-appearance';
+const mvrLink=isMvr?link('hapShellMvr','Gravador MVR','MVR Recorder',new URL('recorder.html',base),true):document.getElementById('hap95RecLaunch');
+if(mvrLink&&!isMvr)mvrLink.removeAttribute('style');
+nav.append(link('hapShellSuite','Tactical Suite','Tactical Suite',base,!isMvr),mvrLink,link('hapShellAppearance','Aparência','Appearance',settings,false));
+if(!isMvr){const a=nav.querySelector('#hapShellAppearance');a.target='_self';a.addEventListener('click',e=>{e.preventDefault();openAppearance();});}
+else{const live=document.getElementById('brandLive');if(live)nav.append(live);}
+const credit=node('div',null,'hap-shell-credit');credit.append(node('strong',null,null,'Pr0m4xine'),translated(node('small',null,null),'Design & Desenvolvimento','Design & Development'),node('small',null,null,'A.113 RC14 · MVR V3.35'));
+shell.append(brand,nav,credit);document.body.prepend(shell);root.classList.add(isMvr?'hap-layout-mvr':'hap-layout-suite');
+let themeSelect,fxSelect,motionCheck,swatches,status;
+function openAppearance(){document.querySelector('#hapNav [data-view="settings"]')?.click();document.getElementById('hap-appearance')?.scrollIntoView({block:'start'});}
+function updateLabels(){
+ const pt=(root.lang||'pt-PT').startsWith('pt');let dict;
+ if(isMvr)try{dict=JSON.parse(localStorage.getItem('hap.mvr.i18n.v1:'+location.pathname)||'null')?.dict;}catch{}
+ for(const [el,p,e] of labelNodes){const t=isMvr?(dict?.[p]||(pt?p:e)):(window.HAP95Text?.(p,e)||(pt?p:e));if(el.textContent!==t)el.textContent=t;}
+}
+function setTheme(doc){
+ const r=doc.documentElement,p=palettes[state.theme];
+ r.dataset.hapTheme=state.theme;
+ vars.forEach((v,i)=>r.style.setProperty('--hap-'+v,p[i+1]));
+}
+const mapStyle='html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel{background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(header,.hm-toolbar,.hm-side,.hm-info,.hm-tip,.hm-context,.hm-mini,.hm-maplegend,.hm-maptools,h3,.hm-dash th,.hm-watchbox){background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(input:not([type=color]),select,textarea,button:not([style*="background"])){background:var(--hap-well)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(.hm-note,header small){color:var(--hap-muted)!important}';
+let mapFrame,reportFrame;
+function syncReport(){const frame=document.getElementById('hapReportFrame');if(!frame)return;if(frame!==reportFrame){reportFrame=frame;frame.addEventListener('load',syncReport);}frame.contentWindow?.postMessage({type:'hap-ui-appearance',theme:state.theme},'*');}
+function syncMap(){
+ const frame=document.getElementById('hapMapFrame');if(!frame)return;
+ if(frame!==mapFrame){mapFrame=frame;frame.addEventListener('load',syncMap);}
+ try{const d=frame.contentDocument;if(!d?.head)return;setTheme(d);if(!d.getElementById('hap-map-theme-layer')){const st=d.createElement('style');st.id='hap-map-theme-layer';st.textContent=mapStyle;d.head.append(st);}}catch{}
+}
+function motionState(){
+ root.dataset.hapMotion=state.motion&&!reduced.matches?'on':'off';
+ if(!isMvr)root.dataset.mvrWallMotion=state.motion&&!reduced.matches&&!document.hidden?'on':'off';
+}
+function apply(){
+ setTheme(document);root.dataset.hapFx=state.fx;root.dataset.mvrTheme=state.theme;
+ if(isMvr){
+  const legacyTheme=document.getElementById('mvrTheme');if(!Array.from(legacyTheme.options).some(o=>o.value==='tw-classic')){const o=new Option('Tribal Wars Clássico','tw-classic');legacyTheme.add(o);}legacyTheme.value=state.theme;
+  const legacyFx=document.getElementById('mvrFX');if(legacyFx.value!==state.fx){legacyFx.value=state.fx;legacyFx.dispatchEvent(new Event('change'));}
+  const motion=document.getElementById('brandMotion');if(!reduced.matches&&motion&&!motion.disabled&&(motion.getAttribute('aria-pressed')==='true')!==state.motion)motion.click();
+ }else{
+  themeSelect.value=state.theme;fxSelect.value=state.fx;motionCheck.checked=state.motion;
+  const p=palettes[state.theme];for(const [i,s] of [...swatches.children].entries())s.style.background=p[[1,2,7][i]];
+  syncMap();syncReport();
+ }
+ motionState();updateLabels();
+}
+function save(){try{localStorage.setItem(key,JSON.stringify(state));if(status)status.hidden=true;}catch{if(status)status.hidden=false;}apply();}
+if(!isMvr){
+ const panel=node('div','hap-appearance');panel.setAttribute('data-hap27-ignore','1');
+ panel.append(translated(node('h3'),'Aparência','Appearance'));const grid=node('div',null,'hap-appearance-grid');
+ const tl=node('label');tl.append(translated(node('span'),'Tema visual','Visual theme'));themeSelect=node('select','hapGlobalTheme');
+ for(const [id,p] of Object.entries(palettes)){const opt=new Option(p[0],id);if(id==='tw-classic'||id==='classic')translated(opt,p[0],id==='tw-classic'?'Tribal Wars Classic':'MVR Classic');themeSelect.add(opt);}
+ tl.append(themeSelect);const fl=node('label');fl.append(translated(node('span'),'Efeitos','Effects'));fxSelect=node('select','hapGlobalFX');
+ for(const [v,p,e] of [['off','Original','Original'],['soft','Suave','Soft'],['premium','Premium','Premium'],['ultra','Ultra','Ultra']])fxSelect.add(translated(new Option(p,v),p,e));
+ fl.append(fxSelect);const ml=node('label');motionCheck=node('input','hapGlobalMotion');motionCheck.type='checkbox';ml.append(motionCheck,translated(node('span'),'Animação decorativa','Decorative animation'));
+ swatches=node('div',null,'hap-swatches');swatches.setAttribute('aria-hidden','true');for(let i=0;i<3;i++)swatches.append(node('i'));
+ grid.append(tl,fl,ml,swatches);panel.append(grid,translated(node('p'),'O mesmo tema aplica-se à Suite e ao MVR.','The same theme applies to the Suite and MVR.'));
+ status=translated(node('p'),'Não foi possível guardar a aparência neste navegador.','Appearance could not be saved in this browser.');status.setAttribute('role','status');status.hidden=true;panel.append(status);
+ const config=document.getElementById('worldProfiles');config.insertBefore(panel,config.children[1]||null);
+ themeSelect.addEventListener('change',()=>{if(Object.hasOwn(palettes,themeSelect.value)){state={...state,theme:themeSelect.value};save();}});
+ fxSelect.addEventListener('change',()=>{if(fx.includes(fxSelect.value)){state={...state,fx:fxSelect.value};save();}});
+ motionCheck.addEventListener('change',()=>{state={...state,motion:motionCheck.checked};save();});
+ if(location.hash==='#hap-appearance')setTimeout(openAppearance,0);
+ // Load map chrome on demand; no access to map canvas or records.
+ document.addEventListener('click',()=>setTimeout(()=>{syncMap();syncReport();},0));
+}
+window.addEventListener('storage',e=>{if(e.key===key){read();apply();}else if(isMvr&&e.key==='hap.mvr.i18n.v1:'+location.pathname)updateLabels();});
+window.addEventListener('focus',()=>{read();apply();});document.addEventListener('visibilitychange',motionState);reduced.addEventListener?.('change',motionState);
+new MutationObserver(updateLabels).observe(root,{attributes:true,attributeFilter:['lang']});apply();
+})();

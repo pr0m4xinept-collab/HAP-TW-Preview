@@ -1,0 +1,9 @@
+/* Report chrome only; win/loss, exported report data and resource semantics unchanged. */
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) {color-scheme:dark;--ink:var(--hap-text);--line:var(--hap-line)}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) body{background:var(--hap-bg);color:var(--hap-text)}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.panel,.report,.metric,.reportsection,.buff,.warning,.mast,.sectionhead,.outcome:not(.win):not(.loss)){background:var(--hap-panel);color:var(--hap-text);border-color:var(--hap-line);box-shadow:none}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(input,textarea,select,button:not(.primary),td){background:var(--hap-well);color:var(--hap-text);border-color:var(--hap-line)}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) th{background:var(--hap-raised);color:var(--hap-text);border-color:var(--hap-line)}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.muted,.metric small,.foot,.mast .brand){color:var(--hap-muted)}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .lossnum{color:#ff9f9e}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .survnum{color:#9de8b0}

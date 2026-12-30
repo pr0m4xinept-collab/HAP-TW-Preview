@@ -20,7 +20,7 @@ def main(executable):
         page.goto(origin+'/index.html',wait_until='domcontentloaded',timeout=60000)
         page.wait_for_selector('#hap95RecLaunch',state='attached',timeout=30000)
         assert page.locator('#hap95RecPanel').count()==0
-        assert 'RC14 MVR i18n Candidate' in page.title()
+        assert 'RC14 MVR Unified Candidate' in page.title()
         page.evaluate("localStorage.setItem('hap-mvr-integration-test','preserved')")
         with context.expect_page(timeout=15000) as opened:
             page.locator('#hap95RecLaunch').click()
@@ -34,6 +34,39 @@ def main(executable):
         assert rec.locator('#source').count()==1
         assert rec.locator('#gifStudioOpen').count()==1
         rec.locator('#viewComplete').click()
+        # Shared shell and all 13 theme values; preferences do not change capture options.
+        assert page.locator('#hap-suite-shell').count()==1
+        assert rec.locator('#hap-suite-shell').count()==1
+        expect(page.locator('#hapShellSuite')).to_have_attribute('aria-current','page')
+        expect(rec.locator('#hapShellMvr')).to_have_attribute('aria-current','page')
+        assert page.locator('#hapGlobalTheme option').count()==13
+        assert not rec.locator('#mvrTheme').is_visible()
+        assert rec.locator('#hapShellAppearance').get_attribute('target')=='_blank'
+        assert rec.locator('#hapShellSuite').get_attribute('target')=='_blank'
+        assert page.locator('#hap-suite-shell #hap95RecLaunch').count()==1
+        rec.locator('#hapShellMvr').click()
+        assert rec.url==origin+'/recorder.html'
+        page.locator('#hapShellAppearance').click()
+        expect(page.locator('#hapGlobalTheme')).to_be_visible()
+        assert page.evaluate('document.documentElement.dataset.hapTheme')=='tw-classic'
+        assert rec.evaluate('document.documentElement.dataset.hapTheme')=='tw-classic'
+        for theme in ['midnight','living-prism','living-chromatic','tw-classic']:
+            page.locator('#hapGlobalTheme').select_option(theme)
+            expect(page.locator('html')).to_have_attribute('data-hap-theme',theme)
+            expect(rec.locator('html')).to_have_attribute('data-hap-theme',theme,timeout=10000)
+            assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--hap-accent')")==rec.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--hap-accent')")
+            assert rec.locator('#captureType').input_value()=='monitor'
+        page.locator('#hapGlobalFX').select_option('soft')
+        expect(rec.locator('html')).to_have_attribute('data-hap-fx','soft')
+        page.locator('#hapGlobalMotion').uncheck()
+        expect(rec.locator('html')).to_have_attribute('data-hap-motion','off')
+        page.locator('#hapGlobalTheme').select_option('living-carbon')
+        expect(rec.locator('html')).to_have_attribute('data-hap-theme','living-carbon')
+        page.reload(wait_until='domcontentloaded')
+        expect(page.locator('html')).to_have_attribute('data-hap-theme','living-carbon')
+        page.locator('#hapShellAppearance').click()
+        page.locator('#hapGlobalTheme').select_option('tw-classic')
+        expect(rec.locator('html')).to_have_attribute('data-hap-theme','tw-classic')
         # Real Suite preference, same recorder tab, no capture or reload.
         assert rec.locator('#choose').inner_text()=='Selecionar fonte'
         page.evaluate("document.getElementById('h35Auto').checked=false;const s=document.getElementById('h27Language');s.value='en';s.dispatchEvent(new Event('change',{bubbles:true}))")
@@ -48,6 +81,11 @@ def main(executable):
         assert rec.evaluate('document.documentElement.lang')=='pt-PT'
         assert page.evaluate("localStorage.getItem('hap-mvr-integration-test')")=='preserved'
         assert page.url==origin+'/index.html'
+        for tab in [page,rec]:
+            tab.set_viewport_size({'width':390,'height':844})
+            shell=tab.locator('#hap-suite-shell')
+            expect(shell).to_be_visible()
+            assert shell.evaluate('(e)=>e.scrollWidth<=e.clientWidth+2'), 'shared mobile shell overflow'
         assert not errors,errors
         rec.close();context.close();browser.close()
     server.shutdown()
