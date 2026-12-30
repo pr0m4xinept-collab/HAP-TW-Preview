@@ -24,6 +24,15 @@ if __name__=='__main__':
     out=root/'recorder-preview'
     out.mkdir(exist_ok=True)
     assert not out.is_symlink() and all(x.name in {'index.html','recorder.html'} and x.is_file() and not x.is_symlink() for x in out.iterdir())
-    (out/'index.html').write_text(integrate(data.decode('utf-8')),encoding='utf-8')
+    html=integrate(data.decode('utf-8'))
+    # Release badge is presentation only; storage keys and settings are unchanged.
+    old='V2.00-A.113 RC13 FIX6 · Tactical Board · 2026</title>'
+    assert html.count(old)==1
+    html=html.replace(old,'V2.00-A.113 RC14 MVR Preview · Tactical Board · 2026</title>',1)
+    old='V2.00-A.113 · 2026</small>'
+    assert html.count(old)==1
+    html=html.replace(old,'V2.00-A.113 RC14 MVR Preview · 2026</small>',1)
+    html=html.replace('Backup integral · A.113 RC13</summary>','Backup integral · A.113 RC14 MVR</summary>',1)
+    (out/'index.html').write_text(html,encoding='utf-8')
     (out/'recorder.html').write_bytes(recorder_bytes())
     print('PASS generated isolated GitHub Pages candidate; no deployment')
