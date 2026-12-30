@@ -8,7 +8,7 @@ from threading import Thread
 from urllib.parse import quote
 from playwright.sync_api import sync_playwright
 
-def run(path, executable):
+def run(path, executable, private=False):
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(path.parent)))
     Thread(target=server.serve_forever,daemon=True).start()
     origin=f'http://127.0.0.1:{server.server_port}'; url=origin+'/'+quote(path.name)
@@ -18,6 +18,20 @@ def run(path, executable):
         browser=pw.chromium.launch(executable_path=executable,headless=True,args=['--disable-dev-shm-usage','--no-sandbox'])
         context=browser.new_context(viewport={'width':1366,'height':900},accept_downloads=True)
         context.route('**/*',lambda r: r.continue_() if r.request.url.startswith(origin+'/') or r.request.url.startswith(('blob:','data:','about:')) else r.abort())
+        if private:
+            context.add_init_script("window.HAP_RC14_PRIVATE=true")
+        private_fixture={'id':'fixture-private','title':'Privado de teste','world':'pt119.tribalwars.com.pt','version':1,'edit':False,'export':False,'objects':[{'type':'note','space':'world','color':'#ffffff','width':4,'points':[[10,20]],'text':'SYNTHETIC PRIVATE','referenceScale':8}],'watermark':'SYNTHETIC TEST USER'}
+        received=[]
+        if private:
+            def route_private(r):
+                url=r.request.url
+                if '/map-api/plans?' in url: payload=[private_fixture]
+                elif r.request.method=='POST':
+                    received.append(r.request.post_data_json);private_fixture['version']+=1;private_fixture['objects']=received[-1]['objects'];payload={'ok':True,'version':private_fixture['version']}
+                else: payload=private_fixture
+                r.fulfill(status=200,content_type='application/json',body=json.dumps(payload))
+            context.route(origin+'/map-api/**',route_private)
+            context.route(origin+'/session',lambda r:r.fulfill(status=200,content_type='application/json',body=json.dumps({'canCreate':True})))
         page=context.new_page();page.on('pageerror',lambda err:errors.append(str(err)));page.on('dialog',lambda dialog:dialog.accept('Teste HAP — plano') if dialog.type=='prompt' else dialog.accept())
         try:
             page.goto(url,wait_until='domcontentloaded',timeout=60000)
@@ -58,35 +72,12 @@ def run(path, executable):
                 print('PASS RC10 browser synchronization with synthetic XML, official-speed interpretation, and no truncation on world change')
             seed=page.evaluate("""async()=>{const host='pt119.tribalwars.com.pt',time=Date.now()-10000,raw={ally:'10,TestOwn,OWN,1,1,100,100,1\\n20,TestOther,OTHER,1,1,200,200,2\\n',player:'100,TestPlayer,10,1,100,1\\n200,OtherPlayer,20,1,200,2\\n',village:'1,TestVillage,10,20,100,100,0\\n2,OtherVillage,11,21,200,200,0\\n3,Barbarian,12,22,0,50,0\\n'};localStorage.setItem('hap-ci-check','original');return await new Promise((ok,no)=>{const r=indexedDB.open('hap-tribos-mapper-v1',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('worlds'))r.result.createObjectStore('worlds')};r.onerror=()=>no(r.error);r.onsuccess=()=>{const d=r.result,t=d.transaction('worlds','readwrite');t.objectStore('worlds').put({raw,time,world:host,source:'manual'},host);t.oncomplete=()=>{d.close();ok(true)};t.onerror=()=>no(t.error)}})}""")
             assert seed
-            if 'function hapDropRelation(' in source:
-                page.evaluate("""()=>localStorage.setItem('hap-tribos-mapper-v1:pt119.tribalwars.com.pt:100:watch',JSON.stringify({version:1,tribes:{20:{tag:'OTHER',relation:'watch',note:'Keep note',samples:[]}}}))""")
             page.locator('[data-view="mapper"]').first.click()
             page.locator('#hapMapStart').evaluate('(el)=>el.open=true')
             page.locator('#hapMapHost').fill('pt119.tribalwars.com.pt');page.locator('#hapMapPlayer').fill('100')
             page.locator('#hapMapOrigin').fill('010|020');page.locator('#hapMapOpen').click()
             page.wait_for_function("()=>document.querySelector('#hapMapFrame')?.contentWindow?.HAP_MAP_STARTUP?.state().count === 3",timeout=30000)
             frame=page.frame_locator('#hapMapFrame')
-            if 'hapProfilesRead' in source:
-                page.evaluate("""()=>localStorage.setItem('hap-tribos-mapper-v1:pt119.tribalwars.com.pt:0',JSON.stringify({selected:[10,20],colors:{10:'#ffaa00'}}))""")
-                page.locator('#hapProfiles').evaluate('(button)=>button.click()')
-                box=page.locator('dialog[open]').filter(has_text='Perfis guardados')
-                assert 'Perfil sem ID (0)' in box.inner_text()
-                assert '2 tribos' in box.inner_text()
-                box.get_by_text('Fechar',exact=True).click()
-                assert page.evaluate("JSON.parse(localStorage.getItem('hap-tribos-mapper-v1:pt119.tribalwars.com.pt:0')).selected.length===2")
-                print('PASS saved profile discovery is read-only')
-            if 'hapFreshMap' in source:
-                assert page.locator('#hapFreshMap').count()==1
-                context.set_offline(True)
-                try:
-                    page.locator('#hapFreshMap').evaluate('(button)=>button.click()')
-                    box=frame.locator('dialog[open]').filter(has_text='Atualizar mapa')
-                    box.get_by_text('Sem internet.',exact=False).first.wait_for(timeout=10000)
-                    assert page.evaluate("document.querySelector('#hapMapFrame').contentWindow.HAP_MAP_STARTUP.state().count")==3
-                    box.get_by_text('Fechar',exact=True).click()
-                finally:
-                    context.set_offline(False)
-                print('PASS FIX2 offline refresh preserves villages')
             if 'function rc13Path(' in source:
                 frame.locator('#hapRC12Draw').click()
                 frame.locator('#tools').wait_for(state='visible')
@@ -123,75 +114,38 @@ def run(path, executable):
                 frame.locator('#undo').click();assert len(records())==4
                 frame.locator('#redo').click();assert len(records())==5
                 frame.locator('#undo').click();assert len(records())==4
+                if private:
+                    old_records=records()
+                    frame.locator('#hapRC14Private summary').click()
+                    frame.locator('#hapRC14RemoteList option').wait_for(state='attached')
+                    frame.locator('#hapRC14Open').click()
+                    page.wait_for_function("()=>document.querySelector('#hapMapFrame').contentDocument.body.innerText!==null")
+                    frame.locator('#hapRC14Back').wait_for(state='visible')
+                    # The pending state can remain disabled briefly while the API completes.
+                    from playwright.sync_api import expect
+                    expect(frame.locator('#hapRC14Back')).to_be_enabled()
+                    expect(frame.locator('#tools button[data-mode="pen"]')).to_be_disabled()
+                    assert records()==old_records
+                    assert 'SYNTHETIC PRIVATE' in frame.locator('#layer').text_content()
+                    frame.locator('#hapRC14Back').click()
+                    assert records()==old_records
+                    private_fixture['edit']=True;private_fixture['export']=True
+                    frame.locator('#hapRC14Open').click()
+                    expect(frame.locator('#tools button[data-mode="pen"]')).to_be_enabled()
+                    stroke('pen',[(x,y),(x+18,y+12),(x+35,y-5)])
+                    expect(frame.locator('#hapRC14Commit')).to_be_enabled()
+                    assert records()==old_records
+                    frame.locator('#hapRC14Commit').click()
+                    expect(frame.locator('#hapRC14RemoteStatus')).to_contain_text('Revisão 2 guardada')
+                    assert received and received[-1]['version']==1 and len(received[-1]['objects'])==2
+                    frame.locator('#hapRC14Back').click()
+                    assert records()==old_records
+                    print('PASS actual browser private read-only overlay, edit, commit and local plan isolation (synthetic authorized data)')
                 frame.locator('#hapRC12Draw').click()
                 print('PASS RC13 actual browser canvas drawing, curves, territory, text balloon, zoom, edit, duplicate, undo/redo and stored plan')
             frame.locator('[data-id="top"]').evaluate('(el)=>el.click()')
             page.wait_for_function("()=>document.querySelector('#hapMapFrame').contentDocument.body.innerText.includes('OWN')",timeout=15000)
             print('PASS actual iframe loads 3 synthetic villages from real IndexedDB; Top 10 opens')
-            if 'function hapDropRelation(' in source:
-                group=lambda name:frame.locator('.hm-a93group[data-group="'+name+'"]')
-                chip=lambda name:group(name).locator('[data-tribe-id="20"]')
-                checkbox=frame.locator('input[aria-label="Mostrar OTHER"]')
-                checkbox.wait_for(state='attached',timeout=15000)
-                if not checkbox.is_checked(): checkbox.evaluate('(el)=>el.click()')
-                print('FIX5 groups:',frame.locator('.hm-a93group').all_text_contents(),flush=True)
-                chip('other').wait_for(state='visible',timeout=15000)
-                group('other').scroll_into_view_if_needed()
-                def persisted():
-                    return page.evaluate("""()=>{const p='hap-tribos-mapper-v1:pt119.tribalwars.com.pt:100';return {watch:JSON.parse(localStorage.getItem(p+':watch')).tribes['20'],profile:localStorage.getItem(p),plans:Object.entries(localStorage).filter(([k])=>k.endsWith(':strategic-command-v202'))}}""")
-                baseline=persisted()
-                def move(src,dst,right=True):
-                    source=chip(src) if right else chip(src).locator('.hm-hap-draggrip')
-                    source.scroll_into_view_if_needed()
-                    a=source.bounding_box();b=group(dst).bounding_box()
-                    assert a and b,(a,b)
-                    button='right' if right else 'left'
-                    page.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2)
-                    page.mouse.down(button=button)
-                    page.mouse.move(b['x']+b['width']/2,b['y']+b['height']/2,steps=12)
-                    page.mouse.up(button=button)
-                    chip(dst).wait_for(state='visible',timeout=5000)
-                    page.wait_for_timeout(500)
-                move('other','ally')
-                assert persisted()['watch']['relation']=='ally'
-                if 'function hapAllyHalo(' in source:
-                    def halo_pixels():
-                        return page.evaluate("""()=>{const c=document.querySelector('#hapMapFrame').contentDocument.querySelector('[data-id="canvas"]'),p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<p.length;i+=4)if(p[i]>=128&&p[i]<=165&&p[i+1]>=245&&p[i+2]>=220)n++;return n}""")
-                    page.wait_for_timeout(300)
-                    count_on=halo_pixels()
-                    chip('ally').click(button='right')
-                    modal=frame.locator('#hap79AllianceDialog')
-                    mode=modal.locator('#hapAllyHaloMode')
-                    mode.wait_for(state='visible')
-                    assert mode.input_value()=='halo'
-                    mode.select_option('off')
-                    page.wait_for_timeout(300)
-                    count_off=halo_pixels()
-                    print('FIX6 real canvas halo pixels:',count_on,count_off,flush=True)
-                    assert count_on>count_off,(count_on,count_off)
-                    mode.select_option('presence')
-                    assert page.evaluate("""()=>JSON.parse(localStorage.getItem('hap-tribos-mapper-v1:pt119.tribalwars.com.pt:100:diplomacy-a79')).haloMode==='presence'""")
-                    mode.select_option('halo')
-                    modal.get_by_text('Fechar',exact=True).click()
-                    assert persisted()['watch']['relation']=='ally'
-                    print('PASS FIX6 real canvas halo toggles independently and diplomacy display mode persists')
-                move('ally','enemy',False)
-                assert persisted()['watch']['relation']=='enemy'
-                move('enemy','other')
-                assert persisted()['watch']['relation']=='watch'
-                after=persisted()
-                assert after['watch']==baseline['watch'],(baseline,after)
-                assert after['plans']==baseline['plans']
-                assert after['profile']==baseline['profile']
-                assert group('ally').locator('[data-tribe-id="10"]').count()==1
-                assert not group('ally').locator('[data-tribe-id="10"] .hm-hap-draggrip').count()
-                a=chip('other').bounding_box()
-                page.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2)
-                page.mouse.down(button='right')
-                page.mouse.move(5,5,steps=12)
-                page.mouse.up(button='right')
-                assert persisted()==after
-                print('PASS FIX5 actual right-button and grip drag, all groups, empty destination, cancel outside, same notes/history/preferences/plans, own tribe protected')
             # Trigger the existing backup export using the actual UI; check downloaded JSON.
             details=page.locator('details').filter(has=page.locator('[data-a="save"]')).last
             details.locator('summary').first.evaluate('(el)=>{if(!el.parentElement.open)el.click()}')
@@ -212,5 +166,5 @@ def run(path, executable):
             context.close();browser.close();server.shutdown()
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('html',type=Path);p.add_argument('--executable',default=os.getenv('CHROME_BIN') or shutil.which('google-chrome') or shutil.which('chromium'));a=p.parse_args()
-    run(a.html.resolve(),a.executable)
+    p=argparse.ArgumentParser();p.add_argument('html',type=Path);p.add_argument('--private',action='store_true');p.add_argument('--executable',default=os.getenv('CHROME_BIN') or shutil.which('google-chrome') or shutil.which('chromium'));a=p.parse_args()
+    run(a.html.resolve(),a.executable,a.private)

@@ -37,3 +37,4 @@ if(mapper.includes('function hapAllyHalo(')){
  prefs.enabled=false;run('hapAllyMark(c,v,0,0,20,20);hapAllyPresence(c,[[v]],x=>x,y=>y,2)');assert.equal(rec.length,0);
  console.log('PASS FIX6 alliance overlay geometry, low zoom, no center fill, deduplicated presence, enemy and own excluded, off/disabled modes');
 }
+

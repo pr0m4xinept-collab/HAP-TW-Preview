@@ -1,0 +1,16 @@
+index.html: OK
+RC14 private map 7719357 ad12063240264572f7d275e49df745692ec887a91f7bc38928aa46b1c4cee363
+SYNTAX 24 PASS protected map, RC13 hash unchanged, private save bypasses localStorage
+PASS 133 HTTP assertions + shape validation, encrypted pending token and invite hashing; real SQLite, mocked Supabase and asset binding.
+PASS native map bridge state: read-only, isolated temporary editing, versioned commit, authorized export and revocation (synthetic DOM)
+PASS home reference, stale public data, manual consent, ownership, multiple villages, invalid coords, world and player isolation (synthetic)
+PASS refresh sequence, backup failure, offline, source fallback, hourly gate, simultaneous request, and simulated canvas markers across zoom levels
+PASS backup AES-GCM round-trip, wrong password, corruption and format rejection
+PASS encrypted SQLite backup/restoration in isolated database; revisions preserved and old sessions invalidated
+SYNTAX 25 PASS; HTML identical inside wrapper
+PASS RC13 vector smoothing, closure, legacy data, style validation, shape translation/scaling, map projection and zoom
+PASS RC13 vector smoothing, closure, legacy data, style validation, shape translation/scaling, map projection and zoom
+
+PASS 178 HTTP com Auth simulado; código de e-mail obrigatório após password, dois clientes, código expirado, limitação de tentativas, falha de envio.
+PASS migração aditiva e reimport de Worker: contas, sessões, planos, ACL, revisões e logout isolado. Suite local de regressão aprovada.
+Sem validação SMTP/Cloudflare/Supabase real nem publicação.

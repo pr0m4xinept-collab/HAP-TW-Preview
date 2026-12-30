@@ -1,0 +1,18 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, nickname TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)), can_create INTEGER NOT NULL DEFAULT 0 CHECK(can_create IN (0,1)), created INTEGER NOT NULL, last_login INTEGER);
+CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK(id=1), paused INTEGER DEFAULT 0 CHECK(paused IN (0,1)));
+INSERT OR IGNORE INTO settings(id,paused) VALUES(1,0);
+CREATE TABLE IF NOT EXISTS invites (hash TEXT PRIMARY KEY, email TEXT NOT NULL, nickname TEXT NOT NULL, can_create INTEGER NOT NULL CHECK(can_create IN (0,1)), expires INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','ready','claimed','cancelled')), claim TEXT, claimed_by TEXT, provider_uid TEXT);
+CREATE INDEX IF NOT EXISTS invite_email ON invites(email,status);
+CREATE TABLE IF NOT EXISTS pending (hash TEXT PRIMARY KEY, uid TEXT NOT NULL, email TEXT NOT NULL, encrypted TEXT NOT NULL, invite_hash TEXT, expires INTEGER NOT NULL, factor TEXT, password_set INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, uid TEXT NOT NULL REFERENCES accounts(id), scope TEXT NOT NULL CHECK(scope IN ('portal','app')), parent TEXT REFERENCES sessions(hash) ON DELETE CASCADE, expires INTEGER NOT NULL, created INTEGER NOT NULL, revoked INTEGER NOT NULL DEFAULT 0 CHECK(revoked IN (0,1)));
+CREATE INDEX IF NOT EXISTS session_uid ON sessions(uid,revoked);
+CREATE TABLE IF NOT EXISTS launches (hash TEXT PRIMARY KEY, parent TEXT NOT NULL REFERENCES sessions(hash) ON DELETE CASCADE, expires INTEGER NOT NULL, consumed TEXT);
+CREATE TABLE IF NOT EXISTS limits (id TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS groups (id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS group_members (gid TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE, uid TEXT NOT NULL REFERENCES accounts(id), PRIMARY KEY(gid,uid));
+CREATE TABLE IF NOT EXISTS plans (id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES accounts(id), title TEXT NOT NULL, world TEXT NOT NULL, content TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, updated INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS plan_acl (pid TEXT NOT NULL REFERENCES plans(id) ON DELETE CASCADE, kind TEXT NOT NULL CHECK(kind IN ('user','group')), target TEXT NOT NULL, edit INTEGER NOT NULL CHECK(edit IN (0,1)), export INTEGER NOT NULL CHECK(export IN (0,1)), PRIMARY KEY(pid,kind,target));
+CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, actor TEXT, event TEXT NOT NULL, subject TEXT);
+CREATE INDEX IF NOT EXISTS audit_ts ON audit(ts);
+CREATE UNIQUE INDEX IF NOT EXISTS invite_one_live ON invites(email) WHERE status IN ('pending','ready');

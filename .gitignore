@@ -1,0 +1,18 @@
+.dev.vars*
+.env*
+*.local.jsonc
+portal.jsonc
+app.jsonc
+.wrangler/
+node_modules/
+*.sqlite*
+*.sql.enc
+*.pem
+
+__pycache__/
+*.pyc
+*.key
+*.secret
+
+# Gerado pelo build validado, nunca publicado diretamente em Pages
+/assets/private.html
