@@ -3040,10 +3040,12 @@ const shell=node('div','hap-suite-shell','hap-suite-shell');shell.setAttribute('
 const brand=node('div',null,'hap-shell-brand'),mono=node('span',null,'hap-shell-monogram','HAP'),words=node('div');
 mono.setAttribute('aria-hidden','true');words.append(node('h1',null,'hap-shell-name','TW HAP Tactical Suite'),translated(node('p',null,'hap-shell-module'),isMvr?'MVR · Master Vanguard Recorder':'Centro de comando',isMvr?'MVR · Master Vanguard Recorder':'Command center'));
 brand.append(mono,words);const nav=node('div',null,'hap-shell-actions');
-const settings=new URL(base);settings.hash='hap-appearance';
-const mvrLink=isMvr?link('hapShellMvr','Gravador MVR','MVR Recorder',new URL('recorder.html',base),true):document.getElementById('hap95RecLaunch');
+const suiteUrl=new URL(base);suiteUrl.searchParams.set('v','RC14-Unified-FIX1');
+const settings=new URL(suiteUrl);settings.hash='hap-appearance';
+const recorderUrl=new URL('recorder.html',base);recorderUrl.searchParams.set('v','RC14-Unified-FIX1');
+const mvrLink=isMvr?link('hapShellMvr','Gravador MVR','MVR Recorder',recorderUrl,true):document.getElementById('hap95RecLaunch');
 if(mvrLink&&!isMvr)mvrLink.removeAttribute('style');
-nav.append(link('hapShellSuite','Tactical Suite','Tactical Suite',base,!isMvr),mvrLink,link('hapShellAppearance','Aparência','Appearance',settings,false));
+nav.append(link('hapShellSuite','Tactical Suite','Tactical Suite',suiteUrl,!isMvr),mvrLink,link('hapShellAppearance','Aparência','Appearance',settings,false));
 if(!isMvr){const a=nav.querySelector('#hapShellAppearance');a.target='_self';a.addEventListener('click',e=>{e.preventDefault();openAppearance();});}
 else{const live=document.getElementById('brandLive');if(live)nav.append(live);}
 const credit=node('div',null,'hap-shell-credit');credit.append(node('strong',null,null,'Pr0m4xine'),translated(node('small',null,null),'Design & Desenvolvimento','Design & Development'),node('small',null,null,'A.113 RC14 · MVR V3.35'));
