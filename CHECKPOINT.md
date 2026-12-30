@@ -54,3 +54,6 @@
 - The Suite shares the original CSS living wallpapers, and map/report UI chrome follows the palette; map canvas and diplomacy/marker colours untouched. Report remains sandboxed (only theme ID message).
 - Default is Tribal Wars Classic to match the currently published Suite; existing standalone MVR theme preference is not overwritten. Original FX/motion preferences used when no shared preference yet.
 - Visual/physical validation and full i18n coverage remain release gates. No main changes or private deployment.
+
+## RC14 Unified public Preview release preparation
+- Owner requested publication to the existing GitHub Preview page. Backup branch of the currently published RC14 MVR is retained. The official A107 repository remains untouched. Prepare a release branch only after the generated files pass regressions and Chromium tests; promote Preview main by compare-and-swap only after verifying the exact release commit. Private login, full translation coverage and physical recording still remain separate validation tasks.

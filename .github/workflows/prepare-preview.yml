@@ -1,19 +1,19 @@
-name: Prepare tested RC14 MVR Preview branch (no main changes)
+name: Prepare tested RC14 Unified Preview branch (no main changes)
 on:
   push:
     branches:
-      - development/RC14-FIX6-Security
+      - development/RC14-MVR-unified
     paths:
       - .github/workflows/prepare-preview.yml
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: hap-preview-mvr-candidate
+  group: hap-preview-unified-candidate
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.repository == 'pr0m4xinept-collab/HAP-TW-Preview' && github.ref == 'refs/heads/development/RC14-FIX6-Security'
+    if: github.repository == 'pr0m4xinept-collab/HAP-TW-Preview' && github.ref == 'refs/heads/development/RC14-MVR-unified'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,33 +40,33 @@ jobs:
           (cd public-candidate && sha256sum index.html recorder.html > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: rc14-mvr-public-verified
+          name: rc14-unified-public-verified
           path: public-candidate/
           retention-days: 7
   prepare-branch:
     needs: verify
-    if: github.repository == 'pr0m4xinept-collab/HAP-TW-Preview' && github.ref == 'refs/heads/development/RC14-FIX6-Security'
+    if: github.repository == 'pr0m4xinept-collab/HAP-TW-Preview' && github.ref == 'refs/heads/development/RC14-MVR-unified'
     permissions:
       contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '267a0e4e8677cee3835e77785bc1684f5e0bbc4b'
+          ref: 'c4fdfbb916b354e0fcee7c3a0fa9fb9f1b2a3039'
           path: release-checkout
       - uses: actions/download-artifact@v4
         with:
-          name: rc14-mvr-public-verified
+          name: rc14-unified-public-verified
           path: verified
-      - name: Create a distinct release branch from public FIX6
+      - name: Create a distinct release branch from published RC14 MVR
         env:
-          RELEASE_BRANCH: preview/A113-RC14-MVR
+          RELEASE_BRANCH: preview/A113-RC14-MVR-Unified
         shell: bash
         run: |
           set -euo pipefail
           (cd verified && sha256sum -c SHA256SUMS)
           cd release-checkout
-          test "$(git rev-parse HEAD)" = '267a0e4e8677cee3835e77785bc1684f5e0bbc4b'
+          test "$(git rev-parse HEAD)" = 'c4fdfbb916b354e0fcee7c3a0fa9fb9f1b2a3039'
           sha256sum -c SHA256SUMS
           test "$(git ls-remote --heads origin "refs/heads/$RELEASE_BRANCH" | wc -l)" = 0
           git switch -c "$RELEASE_BRANCH"
@@ -74,10 +74,10 @@ jobs:
           sha256sum index.html recorder.html Tampermonkey.txt > SHA256SUMS
           sha256sum -c SHA256SUMS
           touch .nojekyll
-          printf '%s\n' '# A.113 RC14 MVR Preview' 'Public preview only. Login is not enabled. The original Main and A107 are untouched.' 'Use Gravador MVR in the navigation. Tampermonkey.txt is the original FIX6 backup, not the new in-game launcher.' > RC14-MVR-PREVIEW.md
+          printf '%s\n' '# A.113 RC14 MVR Unified Preview' 'Public preview only. Login is not enabled. The original Main and A107 are untouched.' 'Shared appearance with 13 themes and single language setting (translations partial). Physical recording not tested. Tampermonkey.txt remains the original FIX6 backup.' > RC14-MVR-PREVIEW.md
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html recorder.html SHA256SUMS .nojekyll RC14-MVR-PREVIEW.md
-          git commit -m 'Validated preview: replace legacy recorder with MVR V3.35'
+          git commit -m 'Validated preview: unified MVR appearance and language integration'
           git push origin "HEAD:refs/heads/$RELEASE_BRANCH"
           echo "Prepared $RELEASE_BRANCH; no Pages source or main changes."

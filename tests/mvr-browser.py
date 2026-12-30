@@ -20,7 +20,7 @@ def main(executable):
         page.goto(origin+'/index.html',wait_until='domcontentloaded',timeout=60000)
         page.wait_for_selector('#hap95RecLaunch',state='attached',timeout=30000)
         assert page.locator('#hap95RecPanel').count()==0
-        assert 'RC14 MVR Unified Candidate' in page.title()
+        assert 'RC14 MVR Unified Preview' in page.title()
         page.evaluate("localStorage.setItem('hap-mvr-integration-test','preserved')")
         with context.expect_page(timeout=15000) as opened:
             page.locator('#hap95RecLaunch').click()
