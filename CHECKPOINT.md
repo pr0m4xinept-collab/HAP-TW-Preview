@@ -57,3 +57,5 @@
 
 ## RC14 Unified public Preview release preparation
 - Owner requested publication to the existing GitHub Preview page. Backup branch of the currently published RC14 MVR is retained. The official A107 repository remains untouched. Prepare a release branch only after the generated files pass regressions and Chromium tests; promote Preview main by compare-and-swap only after verifying the exact release commit. Private login, full translation coverage and physical recording still remain separate validation tasks.
+
+- Unified FIX1: version-pinned cross-module navigation to prevent stale deployed pages; browser regression asserts URLs and unchanged shared preference scope.
