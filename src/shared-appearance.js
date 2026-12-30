@@ -14,19 +14,49 @@ const labelNodes=[];
 function translated(e,pt,en=pt){labelNodes.push([e,pt,en]);e.textContent=pt;return e;}
 function link(id,pt,en,url,active){const a=translated(node('a',id),pt,en);a.href=url.href;if(active){a.setAttribute('aria-current','page');a.addEventListener('click',e=>e.preventDefault());}else{a.target='_blank';a.rel='noopener noreferrer';}return a;}
 const shell=node('div','hap-suite-shell','hap-suite-shell');shell.setAttribute('role','banner');shell.setAttribute('data-hap27-ignore','1');
-const brand=node('div',null,'hap-shell-brand'),mono=node('span',null,'hap-shell-monogram','HAP'),words=node('div');
-mono.setAttribute('aria-hidden','true');words.append(node('h1',null,'hap-shell-name','TW HAP Tactical Suite'),translated(node('p',null,'hap-shell-module'),isMvr?'MVR · Master Vanguard Recorder':'Centro de comando',isMvr?'MVR · Master Vanguard Recorder':'Command center'));
+const brand=node('div',null,'hap-shell-brand'),mono=node('img',null,'hap-shell-monogram'),words=node('div');
+mono.src=window.HAP_CREDIT_EMBLEM;mono.alt='Hunters Anti Pest';mono.width=76;mono.height=50;words.append(node('h1',null,'hap-shell-name','TW HAP Tactical Suite'),translated(node('p',null,'hap-shell-module'),isMvr?'MVR · Master Vanguard Recorder':'Centro de comando',isMvr?'MVR · Master Vanguard Recorder':'Command center'));
 brand.append(mono,words);const nav=node('div',null,'hap-shell-actions');
-const suiteUrl=new URL(base);suiteUrl.searchParams.set('v','RC14-Unified-FIX1');
+const suiteUrl=new URL(base);suiteUrl.searchParams.set('v','RC14-Unified-FIX2');
 const settings=new URL(suiteUrl);settings.hash='hap-appearance';
-const recorderUrl=new URL('recorder.html',base);recorderUrl.searchParams.set('v','RC14-Unified-FIX1');
-const mvrLink=isMvr?link('hapShellMvr','Gravador MVR','MVR Recorder',recorderUrl,true):document.getElementById('hap95RecLaunch');
-if(mvrLink&&!isMvr)mvrLink.removeAttribute('style');
-nav.append(link('hapShellSuite','Tactical Suite','Tactical Suite',suiteUrl,!isMvr),mvrLink,link('hapShellAppearance','Aparência','Appearance',settings,false));
-if(!isMvr){const a=nav.querySelector('#hapShellAppearance');a.target='_self';a.addEventListener('click',e=>{e.preventDefault();openAppearance();});}
-else{const live=document.getElementById('brandLive');if(live)nav.append(live);}
+const creditsUrl=new URL(suiteUrl);creditsUrl.hash='hap-credits';
+const suiteLink=link('hapShellSuite','Tactical Suite','Tactical Suite',suiteUrl,false);
+const appearanceLink=link('hapShellAppearance','Aparência','Appearance',settings,false);
+const mvrLink=isMvr?null:document.getElementById('hap95RecLaunch');
+nav.append(suiteLink);
+if(mvrLink){mvrLink.removeAttribute('style');nav.append(mvrLink);}
+nav.append(appearanceLink);
+if(!isMvr){
+ const settingsButton=document.querySelector('#hapNav [data-view="settings"]');
+ let lastTab=document.querySelector('#hapNav [data-tab][aria-selected="true"]')?.dataset.tab||'build';
+ function syncNavigation(){
+  const inSettings=settingsButton.getAttribute('aria-pressed')==='true';
+  if(!inSettings){const selected=document.querySelector('#hapNav [data-tab][aria-selected="true"]');if(selected)lastTab=selected.dataset.tab;}
+  suiteLink.hidden=!inSettings;appearanceLink.hidden=inSettings;
+ }
+ suiteLink.target='_self';suiteLink.addEventListener('click',e=>{e.preventDefault();(Array.from(document.querySelectorAll('#hapNav [data-tab]')).find(b=>b.dataset.tab===lastTab)||document.querySelector('#hapNav [data-tab="build"]'))?.click();window.scrollTo(0,0);});
+ appearanceLink.target='_self';appearanceLink.addEventListener('click',e=>{e.preventDefault();openAppearance();});
+ new MutationObserver(syncNavigation).observe(document.getElementById('hapNav'),{subtree:true,attributes:true,attributeFilter:['aria-pressed','aria-selected']});syncNavigation();
+}else{const live=document.getElementById('brandLive');if(live)nav.append(live);}
 const credit=node('div',null,'hap-shell-credit');credit.append(node('strong',null,null,'Pr0m4xine'),translated(node('small',null,null),'Design & Desenvolvimento','Design & Development'),node('small',null,null,'A.113 RC14 · MVR V3.35'));
 shell.append(brand,nav,credit);document.body.prepend(shell);root.classList.add(isMvr?'hap-layout-mvr':'hap-layout-suite');
+// Keep the Suite's original credits logic; MVR opens the same credits in an independent tab.
+if(isMvr){
+ const footer=node('footer',null,'hap-shared-footer');footer.setAttribute('data-hap27-ignore','1');
+ const line=node('div',null,'hap-footer-line'),signature=node('div');signature.append(node('strong',null,null,'TW HAP Tactical Suite'),document.createTextNode(' · by Pr0m4xine — 2026'));
+ const credits=link('hapMvrCredits','Créditos','Credits',creditsUrl,false);credits.classList.add('hap-footer-credits');
+ line.append(signature,credits);footer.append(line,translated(node('p',null,'hap-footer-disclaimer'),'Ferramenta independente. Não aprovada oficialmente pelo Tribal Wars.','Independent tool. Not officially endorsed by Tribal Wars.'));
+ document.body.append(footer);
+}else{
+ const footer=document.querySelector('main > footer');if(footer){
+  footer.classList.add('hap-shared-footer');footer.firstElementChild.classList.add('hap-footer-line');
+  const credits=document.getElementById('hapFooterCredits');credits.classList.add('hap-footer-credits');
+  // Replace only the attribution separator, not the existing button or its handlers.
+  for(const n of footer.firstElementChild.childNodes)if(n.nodeType===3&&n.textContent.includes('Pr0m4xine'))n.textContent=' · by Pr0m4xine — 2026 ';
+  footer.lastElementChild.classList.add('hap-footer-disclaimer');
+ }
+ if(location.hash==='#hap-credits')setTimeout(()=>document.getElementById('hapFooterCredits')?.click(),0);
+}
 let themeSelect,fxSelect,motionCheck,swatches,status;
 function openAppearance(){document.querySelector('#hapNav [data-view="settings"]')?.click();document.getElementById('hap-appearance')?.scrollIntoView({block:'start'});}
 function updateLabels(){
@@ -39,7 +69,7 @@ function setTheme(doc){
  r.dataset.hapTheme=state.theme;
  vars.forEach((v,i)=>r.style.setProperty('--hap-'+v,p[i+1]));
 }
-const mapStyle='html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel{background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(header,.hm-toolbar,.hm-side,.hm-info,.hm-tip,.hm-context,.hm-mini,.hm-maplegend,.hm-maptools,h3,.hm-dash th,.hm-watchbox){background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(input:not([type=color]),select,textarea,button:not([style*="background"])){background:var(--hap-well)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(.hm-note,header small){color:var(--hap-muted)!important}';
+const mapStyle=window.HAP_MAP_APPEARANCE;
 let mapFrame,reportFrame;
 function syncReport(){const frame=document.getElementById('hapReportFrame');if(!frame)return;if(frame!==reportFrame){reportFrame=frame;frame.addEventListener('load',syncReport);}frame.contentWindow?.postMessage({type:'hap-ui-appearance',theme:state.theme},'*');}
 function syncMap(){

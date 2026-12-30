@@ -52,7 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '0b3c08ad2d96f1aa2e7e1acf78ce25c4806b0ef4'
+          ref: 'c404cf1d097dbf9c7aa1d84ddff5bdcd5968c163'
           path: release-checkout
       - uses: actions/download-artifact@v4
         with:
@@ -60,13 +60,13 @@ jobs:
           path: verified
       - name: Create a distinct release branch from published RC14 MVR
         env:
-          RELEASE_BRANCH: preview/A113-RC14-MVR-Unified-FIX1
+          RELEASE_BRANCH: preview/A113-RC14-MVR-Unified-FIX2
         shell: bash
         run: |
           set -euo pipefail
           (cd verified && sha256sum -c SHA256SUMS)
           cd release-checkout
-          test "$(git rev-parse HEAD)" = '0b3c08ad2d96f1aa2e7e1acf78ce25c4806b0ef4'
+          test "$(git rev-parse HEAD)" = 'c404cf1d097dbf9c7aa1d84ddff5bdcd5968c163'
           sha256sum -c SHA256SUMS
           test "$(git ls-remote --heads origin "refs/heads/$RELEASE_BRANCH" | wc -l)" = 0
           git switch -c "$RELEASE_BRANCH"
@@ -74,10 +74,10 @@ jobs:
           sha256sum index.html recorder.html Tampermonkey.txt > SHA256SUMS
           sha256sum -c SHA256SUMS
           touch .nojekyll
-          printf '%s\n' '# A.113 RC14 MVR Unified Preview' 'Public preview only. Login is not enabled. The original Main and A107 are untouched.' 'Version-pinned navigation between modules. Shared appearance with 13 themes and single language setting (translations partial). Physical recording not tested. Tampermonkey.txt remains the original FIX6 backup.' > RC14-MVR-PREVIEW.md
+          printf '%s\n' '# A.113 RC14 MVR Unified Preview' 'Public preview only. Login is not enabled. The original Main and A107 are untouched.' 'Contextual navigation, original HAP emblem, common credits footer and 13-theme map contrast tests. Shared appearance with 13 themes and single language setting (translations partial). Physical recording not tested. Tampermonkey.txt remains the original FIX6 backup.' > RC14-MVR-PREVIEW.md
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html recorder.html SHA256SUMS .nojekyll RC14-MVR-PREVIEW.md
-          git commit -m 'Validated preview: version-pinned navigation avoids stale page cache'
+          git commit -m 'Validated preview: contextual navigation, HAP emblem, credits and map contrast'
           git push origin "HEAD:refs/heads/$RELEASE_BRANCH"
           echo "Prepared $RELEASE_BRANCH; no Pages source or main changes."

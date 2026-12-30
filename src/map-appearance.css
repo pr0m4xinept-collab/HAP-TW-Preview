@@ -1,0 +1,24 @@
+/* Map chrome only: do not recolour the map tiles, canvas, user drawings, tribe swatches or relations. */
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel{
+  --a82-border:var(--hap-line);--a82-paper:var(--hap-panel);--a82-text:var(--hap-text);
+  background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important
+}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(header,.hm-toolbar,.hm-side,.hm-right,.hm-info,.hm-tip,.hm-context,.hm-mini,.hm-maplegend,.hm-maptools,.hm-watchbox,.hm-import,.hm-i23bar,.hm-a24bar,.hm-a24summary,.hm-a25players,.hm-a30rail,.hm-a31menu,.hm-a32quick,.hm-a32nav,.hm-a32status,.hm-a32tools,.hm-a32dialoghead,.hm-a34legend,.hm-a34dialog,.hm-a34head,.hm-a37head,.hm-a57tray,.hm-a61legend,.hm-a65bar,.hm-a72windowbar,.hm-a72resizebar,.hm-a73tools,.hm-a73data,.hm-a82drawer,.hm-a82drawerhead,.hm-a82nav,.hm-a82state,.hm-a88overviewbar,.hm-a88quick,.hm-a91sizebar,.hm-a94intro,dialog){
+  background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important
+}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(.hm-a88split .hm-a30rail:not([hidden]),.hm-a82drawer:not([hidden]),.hm-a85group[open]>summary,.hm-a32tools details,.hm-v107dialog details,.hm-a71editor .hm-toolbar){
+  background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important
+}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(.hm-maptools,.hm-a88quick,.hm-a82nav,.hm-a82state,.hm-a65bar,.hm-a32quick,.hm-a32nav,.hm-a82drawerhead,.hm-a88overviewbar,.hm-a72windowbar) :is(strong,label,small,summary,span:not([style*="color"])){color:var(--hap-text)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(.hm-a88mainlabel,.hm-a88overviewhint,h2,h3,h4,label,summary,.hm-a31sub,.hm-a82notice,.hm-a82searchnotice){color:var(--hap-text)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(.hm-note,header small){color:var(--hap-muted)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(input:not([type=color]),select,textarea,button:not([style*="background"]):not(.hm-a94relation):not(.hm-a88tribe)){
+  background:var(--hap-well)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important
+}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel button[aria-pressed=true]:not([style*="background"]):not(.hm-a94relation):not(.hm-a88tribe){
+  background:var(--hap-accent)!important;color:#101820!important;border-color:var(--hap-accent)!important
+}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(button,input,select,summary):focus-visible{outline:2px solid var(--hap-accent)!important;outline-offset:2px}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(th,td){background:var(--hap-panel);color:var(--hap-text);border-color:var(--hap-line)}
+/* Keep classic native map styling except the verified title/toolbar pair. */
+html[data-hap-theme="tw-classic"] #hap-map-panel .hm-a88mainlabel{color:#49311f!important}

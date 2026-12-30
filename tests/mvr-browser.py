@@ -26,7 +26,7 @@ def main(executable):
             page.locator('#hap95RecLaunch').click()
         rec=opened.value;rec.on('pageerror',lambda e:errors.append(str(e)))
         rec.wait_for_load_state('domcontentloaded')
-        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX1'
+        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX2'
         assert 'V3.35' in rec.title()
         expect(rec.locator('#captureType')).to_be_attached()
         assert rec.locator('#captureType option').evaluate_all('(xs)=>xs.map(x=>x.value)')==['monitor','window','browser']
@@ -37,27 +37,45 @@ def main(executable):
         # Shared shell and all 13 theme values; preferences do not change capture options.
         assert page.locator('#hap-suite-shell').count()==1
         assert rec.locator('#hap-suite-shell').count()==1
-        expect(page.locator('#hapShellSuite')).to_have_attribute('aria-current','page')
-        expect(rec.locator('#hapShellMvr')).to_have_attribute('aria-current','page')
+        expect(page.locator('#hapShellSuite')).to_be_hidden()
+        assert rec.locator('#hapShellMvr').count()==0
+        assert page.locator('.hap-shell-monogram').evaluate('(e)=>e.complete && e.naturalWidth>0')
+        assert rec.locator('.hap-shell-monogram').get_attribute('src')==page.locator('.hap-shell-monogram').get_attribute('src')
+        expect(page.locator('#hapFooterCredits')).to_be_visible()
+        expect(rec.locator('#hapMvrCredits')).to_be_visible()
+        assert rec.locator('#hapMvrCredits').get_attribute('href')==origin+'/?v=RC14-Unified-FIX2#hap-credits'
+        with context.expect_page() as credits_popup:
+            rec.locator('#hapMvrCredits').click()
+        credits_page=credits_popup.value
+        expect(credits_page.locator('#hapCredits')).to_be_visible(timeout=20000)
+        credits_page.close()
         assert page.locator('#hapGlobalTheme option').count()==13
         assert not rec.locator('#mvrTheme').is_visible()
         assert rec.locator('#hapShellAppearance').get_attribute('target')=='_blank'
         assert rec.locator('#hapShellSuite').get_attribute('target')=='_blank'
-        assert rec.locator('#hapShellSuite').get_attribute('href')==origin+'/?v=RC14-Unified-FIX1'
-        assert rec.locator('#hapShellAppearance').get_attribute('href')==origin+'/?v=RC14-Unified-FIX1#hap-appearance'
+        assert rec.locator('#hapShellSuite').get_attribute('href')==origin+'/?v=RC14-Unified-FIX2'
+        assert rec.locator('#hapShellAppearance').get_attribute('href')==origin+'/?v=RC14-Unified-FIX2#hap-appearance'
         assert page.locator('#hap-suite-shell #hap95RecLaunch').count()==1
-        rec.locator('#hapShellMvr').click()
-        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX1'
+        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX2'
         page.locator('#hapShellAppearance').click()
         expect(page.locator('#hapGlobalTheme')).to_be_visible()
+        expect(page.locator('#hapShellAppearance')).to_be_hidden()
+        expect(page.locator('#hapShellSuite')).to_be_visible()
+        page.locator('#hapShellSuite').click()
+        expect(page.locator('#hapShellSuite')).to_be_hidden()
+        expect(page.locator('#hapShellAppearance')).to_be_visible()
+        page.locator('#hapShellAppearance').click()
         assert page.evaluate('document.documentElement.dataset.hapTheme')=='tw-classic'
         assert rec.evaluate('document.documentElement.dataset.hapTheme')=='tw-classic'
-        for theme in ['midnight','living-prism','living-chromatic','tw-classic']:
+        for theme in page.locator('#hapGlobalTheme option').evaluate_all('(xs)=>xs.map(x=>x.value)')+['tw-classic']:
             page.locator('#hapGlobalTheme').select_option(theme)
             expect(page.locator('html')).to_have_attribute('data-hap-theme',theme)
             expect(rec.locator('html')).to_have_attribute('data-hap-theme',theme,timeout=10000)
             assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--hap-accent')")==rec.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--hap-accent')")
             assert rec.locator('#captureType').input_value()=='monitor'
+            for tab,sel in [(page,'#hapFooterCredits'),(rec,'#hapMvrCredits'),(page,'#hap95RecLaunch'),(rec,'#hapShellSuite')]:
+                contrast=tab.locator(sel).evaluate('''(e)=>{const s=getComputedStyle(e),lum=c=>{const a=c.match(/[\\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return a[0]*.2126+a[1]*.7152+a[2]*.0722},a=lum(s.color),b=lum(s.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)}''')
+                assert contrast>=4.5,(theme,sel,contrast)
         page.locator('#hapGlobalFX').select_option('soft')
         expect(rec.locator('html')).to_have_attribute('data-hap-fx','soft')
         page.locator('#hapGlobalMotion').uncheck()
@@ -66,7 +84,7 @@ def main(executable):
         expect(rec.locator('html')).to_have_attribute('data-hap-theme','living-carbon')
         page.reload(wait_until='domcontentloaded')
         expect(page.locator('html')).to_have_attribute('data-hap-theme','living-carbon')
-        page.locator('#hapShellAppearance').click()
+        if page.locator('#hapShellAppearance').is_visible(): page.locator('#hapShellAppearance').click()
         page.locator('#hapGlobalTheme').select_option('tw-classic')
         expect(rec.locator('html')).to_have_attribute('data-hap-theme','tw-classic')
         # Real Suite preference, same recorder tab, no capture or reload.

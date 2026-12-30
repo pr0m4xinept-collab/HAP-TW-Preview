@@ -42,7 +42,14 @@ def appearance_assets():
     chromatic=raw.index('<style id="mvrChromaticObelisk">')+len('<style id="mvrChromaticObelisk">')
     wallpaper_css=raw[start:end]+raw[chromatic:raw.index('</style>',chromatic)]
     wallpaper=raw[raw.index('<body>')+len('<body>'):raw.index('<header class="mvr-header">')]
-    code='window.HAP_APPEARANCE_PALETTES='+js(palettes)+';\n'+(root/'src/shared-appearance.js').read_text()
+    suite=(root/'assets/index.html').read_text()
+    marker='assets={"hap":'
+    assert suite.count(marker)==1
+    credit_assets,_=json.JSONDecoder().raw_decode(suite[suite.index(marker)+len('assets='):])
+    emblem=credit_assets['hap']['still']
+    assert emblem.startswith('data:image/webp;base64,')
+    map_css=(root/'src/map-appearance.css').read_text()
+    code='window.HAP_APPEARANCE_PALETTES='+js(palettes)+';\nwindow.HAP_CREDIT_EMBLEM='+js(emblem)+';\nwindow.HAP_MAP_APPEARANCE='+js(map_css)+';\n'+(root/'src/shared-appearance.js').read_text()
     return css,wallpaper_css,wallpaper,code
 def integrate_appearance(out,recorder=False):
     css,wallpaper_css,wallpaper,code=appearance_assets()
