@@ -16,3 +16,7 @@ __pycache__/
 
 # Gerado pelo build validado, nunca publicado diretamente em Pages
 /assets/private.html
+
+/deploy-assets/
+
+/recorder-preview/

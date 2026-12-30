@@ -180,14 +180,14 @@ async function app(req,e,db,path){
     // Limit cross-origin form body before parsing.
     const l=req.headers.get('Content-Length');need(!l||Number(l)<=256,413);
     const reader=req.body.getReader();let raw='',size=0;for(;;){const x=await reader.read();if(x.done)break;size+=x.value.length;if(size>256){await reader.cancel();throw new Fault(413,'Pedido demasiado grande.');}raw+=new TextDecoder().decode(x.value);}
-    const grant=new URLSearchParams(raw).get('grant');need(safeId(grant),403);
+    const fields=new URLSearchParams(raw),grant=fields.get('grant'),destination=fields.get('destination')||'suite';need(safeId(grant)&&['suite','mvr'].includes(destination),403);
     const g=await digest(grant),token=random(),h=await digest(token),t=now();
     await db.batch([
       query(db,`UPDATE launches SET consumed=? WHERE hash=? AND consumed IS NULL AND expires>? AND EXISTS(SELECT 1 FROM sessions s JOIN accounts a ON a.id=s.uid WHERE s.hash=launches.parent AND s.scope='portal' AND s.revoked=0 AND s.expires>? AND a.active=1 AND (a.id=? OR (SELECT paused FROM settings WHERE id=1)=0))`,h,g,t,t,e.ADMIN_ID),
       query(db,`INSERT INTO sessions(hash,uid,scope,parent,expires,created) SELECT ?,s.uid,'app',s.hash,s.expires,? FROM launches l JOIN sessions s ON l.parent=s.hash WHERE l.hash=? AND l.consumed=?`,h,t,g,h)
     ]);
     const result=await one(db,'SELECT expires FROM sessions WHERE hash=?',h);need(result,403,'Convite de abertura inválido ou expirado.');
-    return response('<!doctype html><meta charset=utf-8><title>Acesso autorizado</title><p>Acesso confirmado.</p><a href="/">Abrir Tactical Suite</a>',200,'text/html; charset=utf-8',[cookie(COOKIE,token,Math.max(1,result.expires-t))],{'Content-Security-Policy':PORTAL_CSP});
+    return response('<!doctype html><meta charset=utf-8><title>Acesso autorizado</title><p>Acesso confirmado.</p>'+ (destination==='mvr'?'<a href="/recorder.html">Abrir Gravador MVR</a>':'<a href="/">Abrir Tactical Suite</a>'),200,'text/html; charset=utf-8',[cookie(COOKIE,token,Math.max(1,result.expires-t))],{'Content-Security-Policy':PORTAL_CSP});
   }
   if(path==='/session'&&req.method==='GET'){
     const s=await mustSession(db,e,req,'app');return json({ok:true,id:s.id,nickname:s.nickname,portal:e.PORTAL_ORIGIN,canCreate:!!s.can_create||s.admin});
@@ -204,6 +204,22 @@ async function app(req,e,db,path){
   need(req.method==='GET'||req.method==='HEAD',405);
   const s=await session(db,e,req,'app');
   if(!s)return redirect(e.PORTAL_ORIGIN+'/');
+  if(path==='/recorder.html'){
+    need(e.ASSETS,503,'Gravador por configurar.');
+    const r=await e.ASSETS.fetch(new Request(e.APP_ORIGIN+'/recorder.html',{method:'GET',redirect:'manual'}));
+    need(r.ok,503,'Gravador indisponível.');
+    const h=headers('text/html; charset=utf-8');
+    // Capture is allowed only on this explicit top-level module, never on the map or portal.
+    h.set('Permissions-Policy','camera=(self), microphone=(self), display-capture=(self), geolocation=()');
+    h.set('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline' blob: data:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; worker-src blob:; frame-src blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+    // Local recordings are not server data. Do not lock the recorder mid-capture on session
+    // expiration: it must remain possible to stop and save. A new navigation requires login.
+    // The local profile guard matches the map's protection against accidental account switching.
+    const identity=JSON.stringify(s.id);
+    const guard='<script>(()=>{try{const id='+identity+',key="hap_rc14_account",old=localStorage.getItem(key);if(!old||old===id){localStorage.setItem(key,id);return;}}catch{}document.documentElement.style.visibility="hidden";window.stop();location.replace("/");})();</script>';
+    const page=new HTMLRewriter().on('head',{element(el){el.prepend(guard,{html:true});}}).transform(new Response(r.body,{headers:h}));
+    return req.method==='HEAD'?new Response(null,{status:200,headers:h}):page;
+  }
   need(path==='/'||path==='/index.html',404,'Não encontrado.');
   const r=await e.ASSETS.fetch(new Request(e.APP_ORIGIN+'/private.html',{method:'GET',redirect:'manual'}));
   need(r.ok,503,'Aplicação indisponível.');
@@ -225,6 +241,12 @@ async function portal(req,e,db,path){
   need(path.startsWith('/api/'),404,'Não encontrado.');
   if(req.method==='POST')need(req.headers.get('Origin')===e.PORTAL_ORIGIN,403,'Origem inválida.');
   const a=new Auth(e);
+  if(req.method==='POST'&&path==='/api/cancel-auth'){
+    await body(req,4000);
+    const raw=opaqueCookie(req,PENDING);
+    if(raw)await run(db,'DELETE FROM pending WHERE hash=?',await digest(raw));
+    return json({ok:true},200,[cookie(PENDING,'',0)]);
+  }
   if(req.method==='POST'&&path==='/api/login'){
     const x=await body(req,4000),identifier=x.username??x.email;need(str(identifier,254)&&str(x.password,128),400);
     const alias=username(identifier),mail=email(identifier);need(alias||mail,401,'Não foi possível autenticar.');
@@ -283,6 +305,11 @@ async function portal(req,e,db,path){
   if(req.method==='POST'&&['/api/password','/api/enroll','/api/mfa'].includes(path)){
     const x=await body(req,4000),p=await pending(db,e,req);await authLimit(db,req,'mfa',p.email);
     need(p.email_verified===1,403,'Confirma primeiro o código por e-mail.');const u=await a.identity(p.token);need(u.id===p.uid&&u.email===p.email,403);const state=await one(db,'SELECT paused FROM settings WHERE id=1');need(isAdmin(e,u)||state?.paused===0,403,'Acesso temporariamente suspenso.');
+    // Re-check the authorization before any upstream password or factor mutation.
+    // A cancelled or expired invitation must never continue an incomplete enrolment.
+    const liveInvite=p.invite_hash?await one(db,"SELECT hash FROM invites WHERE hash=? AND email=? AND status='ready' AND expires>? AND (provider_uid IS NULL OR provider_uid=?)",p.invite_hash,p.email,now(),p.uid):null;
+    need(await member(db,e,u.id,u.email)||isAdmin(e,u)||liveInvite,403,'Acesso ou convite revogado.');
+    if(p.purpose==='invite')need(liveInvite,403,'Convite expirado ou revogado.');
     if(path==='/api/password'){
       if(p.purpose==='recover_verified'){
         need(p.password_set===0&&str(x.password,128)&&x.password.length>=14,400,'Usa uma palavra-passe de pelo menos 14 caracteres.');
@@ -316,7 +343,29 @@ async function portal(req,e,db,path){
   const s=await mustSession(db,e,req),x=req.method==='POST'?await body(req):{};
   const t=now();
   if(req.method==='POST'&&path==='/api/logout'){
-    await run(db,'UPDATE sessions SET revoked=1 WHERE hash=? OR parent=?',s.hash,s.hash);await audit(db,s.id,'logout');return json({ok:true},200,[cookie(COOKIE,'',0)]);
+    const raw=opaqueCookie(req,PENDING);
+    const statements=[query(db,'UPDATE sessions SET revoked=1 WHERE hash=? OR parent=?',s.hash,s.hash)];
+    if(raw)statements.push(query(db,'DELETE FROM pending WHERE hash=?',await digest(raw)));
+    await db.batch(statements);await audit(db,s.id,'logout');return json({ok:true},200,[cookie(COOKIE,'',0),cookie(PENDING,'',0)]);
+  }
+  if(req.method==='GET'&&path==='/api/account/sessions'){
+    const rows=await all(db,`SELECT ss.hash AS id,ss.scope,ss.created,ss.expires FROM sessions ss
+      LEFT JOIN sessions parent ON parent.hash=ss.parent
+      WHERE ss.uid=? AND ss.revoked=0 AND ss.expires>?
+      AND (ss.scope='portal' OR (parent.uid=ss.uid AND parent.revoked=0 AND parent.expires>?))
+      ORDER BY ss.created DESC,ss.hash LIMIT 100`,s.id,t,t);
+    return json({sessions:rows.map(row=>({...row,current:row.id===s.hash}))});
+  }
+  if(req.method==='POST'&&path==='/api/account/revoke-session'){
+    need(safeId(x.id)&&x.id!==s.hash,400,'Para terminar a sessão atual usa Terminar sessão.');
+    const result=await run(db,'UPDATE sessions SET revoked=1 WHERE uid=? AND (hash=? OR parent=?) AND revoked=0',s.id,x.id,x.id);
+    need(changed(result),404,'Sessão não encontrada.');
+    await audit(db,s.id,'own_session_revoked',x.id.slice(0,8));return json({ok:true});
+  }
+  if(req.method==='POST'&&path==='/api/account/revoke-other-sessions'){
+    // Keep only this portal and its own app children; revoke other devices and in-flight logins.
+    await db.batch([query(db,`UPDATE sessions SET revoked=1 WHERE uid=? AND hash<>? AND (parent IS NULL OR parent<>?)`,s.id,s.hash,s.hash),query(db,'DELETE FROM pending WHERE uid=?',s.id)]);
+    await audit(db,s.id,'own_other_sessions_revoked');return json({ok:true},200,[cookie(PENDING,'',0)]);
   }
   if(req.method==='POST'&&path==='/api/launch')return json(await launch(db,e,s));
   if(path==='/api/plans'||path.startsWith('/api/plans/'))return plansApi(req,e,db,path,s,x);

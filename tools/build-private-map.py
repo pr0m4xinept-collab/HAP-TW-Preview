@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a protected-only RC14 map from the exact immutable RC13 FIX6 base."""
 from pathlib import Path
-import json, hashlib, subprocess, tempfile
+import json, hashlib, subprocess, tempfile, runpy
 base=Path(__file__).resolve().parents[1]
 src=base/'assets'/'index.html'; h=src.read_bytes().decode('utf-8')
 assert hashlib.sha256(h.encode()).hexdigest()=='525f50d892b9a770c6f0f0d3701235daa0c41cce6edba540dd309ebf433cc453'
@@ -27,7 +27,15 @@ out=h[:i]+encoded+h[i+n:]
 out=out.replace('V2.00-A.113 RC13 FIX6 · Tactical Board · 2026</title>','V2.00-A.113 RC14 · Private Tactical Board · 2026</title>',1)
 
 # FIX6 already includes the map refresh, home and diplomatic overlay fixes; do not inject them twice.
+mvr=runpy.run_path(str(base/'tools/integrate-recorder.py'))
+out=mvr['integrate'](out)
 dst=base/'assets'/'private.html';dst.write_text(out,encoding='utf-8')
 with tempfile.TemporaryDirectory() as d:
  p=Path(d)/'mapper.js';p.write_text(mapper);subprocess.run(['node','--check',str(p)],check=True)
+# The deploy directory contains only the generated protected artifact, never the public base.
+deploy=base/'deploy-assets'
+deploy.mkdir(exist_ok=True)
+assert not deploy.is_symlink() and all(x.name in {'private.html','recorder.html'} and x.is_file() and not x.is_symlink() for x in deploy.iterdir()), 'Unexpected file in deploy-assets; inspect without deleting.'
+(deploy/'private.html').write_bytes(dst.read_bytes())
+(deploy/'recorder.html').write_bytes(mvr['recorder_bytes']())
 print('RC14 private map',len(out.encode()),hashlib.sha256(out.encode()).hexdigest())

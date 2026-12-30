@@ -7,6 +7,10 @@ node --check src/worker.mjs
 node --check src/ui.mjs
 node --input-type=module -e 'import {portalScript,appShield} from "./src/ui.mjs"; import {writeFileSync,mkdtempSync,rmSync} from "node:fs"; import {tmpdir} from "node:os"; import {join} from "node:path";import {execFileSync} from "node:child_process";const d=mkdtempSync(join(tmpdir(),"hap-"));try{for(const [n,s] of [["portal",portalScript],["shield",appShield]]){const f=join(d,n+".js");writeFileSync(f,s);execFileSync("node",["--check",f],{stdio:"inherit"});}}finally{rmSync(d,{recursive:true,force:true});}'
 python tools/build-private-map.py
+python tools/integrate-recorder.py
+python tests/mvr-integration.py
+python tools/check-deploy-config.py --example
+python tests/deploy-config-test.py
 python tests/check-private.py
 node tests/security.test.mjs
 node tests/auth-upgrade.test.mjs

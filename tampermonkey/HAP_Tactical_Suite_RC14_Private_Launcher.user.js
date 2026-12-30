@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HAP Tactical Suite RC14 — Acesso Privado
 // @namespace    HAP-TW-Private
-// @version      0.1.0
+// @version      0.2.0
 // @description  Abre o portal protegido em separador próprio; não lê dados, cookies ou credenciais do jogo.
 // @match        https://*.tribalwars.com.pt/game.php*
 // @match        https://*.tribalwars.com.br/game.php*
@@ -32,4 +32,5 @@
   function config(){const old=GM_getValue('hap-private-portal','');const raw=prompt('Endereço HTTPS do portal privado HAP (workers.dev). Não introduzas a palavra-passe nem tokens.',old);if(raw===null)return null;const p=valid(raw);if(!p){alert('Endereço inválido. Confirma o endereço oficial do portal privado com o administrador.');return null;}GM_setValue('hap-private-portal',p);return p;}
   GM_registerMenuCommand('Configurar portal privado HAP',config);
   GM_registerMenuCommand('Abrir Tactical Suite privada',()=>{const p=valid(GM_getValue('hap-private-portal',''))||config();if(p)GM_openInTab(p,{active:true,insert:true,setParent:false});});
+  GM_registerMenuCommand('Abrir Gravador MVR (Tactical Suite)',()=>{const p=valid(GM_getValue('hap-private-portal',''))||config();if(p)GM_openInTab(p+'?module=mvr',{active:true,insert:true,setParent:false});});
 })();
