@@ -64,6 +64,18 @@ def run(path, executable):
             page.locator('#hapMapOrigin').fill('010|020');page.locator('#hapMapOpen').click()
             page.wait_for_function("()=>document.querySelector('#hapMapFrame')?.contentWindow?.HAP_MAP_STARTUP?.state().count === 3",timeout=30000)
             frame=page.frame_locator('#hapMapFrame')
+            if 'hapFreshMap' in source:
+                assert page.locator('#hapFreshMap').count()==1
+                context.set_offline(True)
+                try:
+                    page.locator('#hapFreshMap').evaluate('(button)=>button.click()')
+                    box=frame.locator('dialog[open]').filter(has_text='Atualizar mapa')
+                    box.get_by_text('Sem internet.',exact=False).first.wait_for(timeout=10000)
+                    assert page.evaluate("document.querySelector('#hapMapFrame').contentWindow.HAP_MAP_STARTUP.state().count")==3
+                    box.get_by_text('Fechar',exact=True).click()
+                finally:
+                    context.set_offline(False)
+                print('PASS FIX2 offline refresh preserves villages')
             if 'function rc13Path(' in source:
                 frame.locator('#hapRC12Draw').click()
                 frame.locator('#tools').wait_for(state='visible')
