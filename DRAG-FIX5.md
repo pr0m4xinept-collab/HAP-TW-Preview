@@ -1,0 +1,2 @@
+# RC13 FIX5 — Organização de tribos
+Base: RC13 FIX4. Arrastar com botão direito ou pega ⠿ para Aliadas / Família, Inimigas ou Observação / Outras. Clique direito sem arrasto mantém menu de relação; clique esquerdo normal mantém estilo. Só altera a relação diplomática local, não as famílias estratégicas nem a tribo efetiva no jogo. Tribo própria protegida. Notas, estilos, seleções, perfis, desenhos e backups mantidos. Teste Chromium isolado incluído. Publicação condicionada aos testes.
