@@ -131,6 +131,10 @@ def run(path, executable):
             if 'function hapDropRelation(' in source:
                 group=lambda name:frame.locator('.hm-a93group[data-group="'+name+'"]')
                 chip=lambda name:group(name).locator('[data-tribe-id="20"]')
+                checkbox=frame.locator('input[aria-label="Mostrar OTHER"]')
+                checkbox.wait_for(state='attached',timeout=15000)
+                if not checkbox.is_checked(): checkbox.evaluate('(el)=>el.click()')
+                print('FIX5 groups:',frame.locator('.hm-a93group').all_text_contents(),flush=True)
                 chip('other').wait_for(state='visible',timeout=15000)
                 group('other').scroll_into_view_if_needed()
                 def persisted():
