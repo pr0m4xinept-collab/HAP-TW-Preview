@@ -3172,6 +3172,39 @@ html[data-hap-theme] #mvrEditor #edTimeline button[aria-pressed=true]{background
 #mvrEditor .ed-output-extra select{width:100%;min-height:0}
 #mvrEditor .ed-output-extra output{flex-basis:100%}
 #mvrEditor #edClipVolume{width:110px}
+
+/* FIX6: legacy recommendation cards and forum reader settings share the active palette. */
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hap49Strategy .s49-metric,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hap49Strategy .s49-action,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapForumVoice details{
+ background:var(--hap-raised)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hap49Strategy .s49-action .s49-metric{
+ background:transparent!important;color:var(--hap-text)!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hap49Strategy .s49-action h4{
+ color:var(--hap-accent)!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapForumVoice details>summary{
+ background:var(--hap-panel)!important;color:var(--hap-text)!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapForumVoice :is(label,output){
+ color:var(--hap-text)!important
+}
+/* Remaining classic table / helper surfaces found in source audit. */
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #ops #opRows tr,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #ops #opRows td:first-child,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapSizing,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapOptionalSizing,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapReference,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapLiveState{
+ background:var(--hap-raised)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hap81Rows tr.hap81-selected td,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #units .ua-selected td,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #brows tr.dragging{
+ background:color-mix(in srgb,var(--hap-accent) 15%,var(--hap-panel))!important;color:var(--hap-text)!important
+}
 </style><script>/* Contrast fallback for legacy / dynamically generated interface text.
  * Purely visual, no storage/network. No canvas, media, map drawings, or user colour data.
  * Preserve legacy colour hue when possible, and restore only our own inline changes.
@@ -3217,6 +3250,12 @@ window.HAPInstallReadability = function(doc) {
    map.set(e,bs);return bs;
   }
   const elements=doc.body.querySelectorAll('*');
+  const palette=win.getComputedStyle(root);
+  const themeColor=token=>{const v=palette.getPropertyValue(token).trim();return /^#[0-9a-f]{6}$/i.test(v)?[1,3,5].map(i=>parseInt(v.slice(i,i+2),16)):rgb(v);};
+  const text=themeColor('--hap-text'),muted=themeColor('--hap-muted');
+  const accent=themeColor('--hap-accent');
+  const same=(a,b)=>b&&a.slice(0,3).every((v,i)=>Math.abs(v-b[i])<2);
+  const nonClassic=root.dataset.hapTheme!=='tw-classic';
   for(const e of elements){
    if(!e.style||e.matches('script,style,option,button:disabled,input:disabled,textarea:disabled,select:disabled,[type=color],[type=range],[type=checkbox],[type=radio]')||e.closest(ignore))continue;
    if(!e.matches('input,select,textarea')&&![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;
@@ -3224,9 +3263,16 @@ window.HAPInstallReadability = function(doc) {
    const s=win.getComputedStyle(e);
    if(s.visibility!=='visible'||s.opacity==='0')continue;
    const a=rgb(s.color);if(!a)continue;
-   const bs=backgrounds(e);if(minimum(a,bs)>=4.5)continue;
+   const bs=backgrounds(e);
+   // Replace legacy brown neutral text even when the ratio happens to pass.
+   // Preserve the actual palette, explicit semantic/status classes and map symbols.
+   const warm=a[0]>a[1]+13&&a[1]>a[2]+9&&a[0]-a[2]<150&&a[0]<205;
+   const neutral=nonClassic&&warm&&!same(a,text)&&!same(a,muted)&&!same(a,accent)&&!e.closest('.good,.bad,.warning,.warn,.danger,.resource-w,.resource-c,.resource-i,[data-type],[role=status],#hap-map-panel');
+   const preferred=neutral?(e.matches('small,.muted,.hint,.help')?muted:text):null;
+   const replacement=preferred&&minimum(preferred,bs)>=4.5?preferred:null;
+   if(!replacement&&minimum(a,bs)>=4.5)continue;
    // Find the smallest lightening or darkening that attains the AA text ratio.
-   let best=null, bestT=Infinity;
+   let best=replacement, bestT=replacement?0:Infinity;
    for(const target of [[0,0,0],[255,255,255]]){
     for(let i=1;i<=20;i++){const t=i/20, c=mix(a,target,t).map(Math.round);if(minimum(c,bs)>=4.6){if(t<bestT){best=c;bestT=t}break}}
    }
@@ -3261,14 +3307,40 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function read(){try{const s=JSON.parse(localStorage.getItem(key));if(valid(s))state=s;else{const oldFx=localStorage.getItem('mvr.appearance.fx.v1'),oldMotion=localStorage.getItem('mvr-brand-motion-v1');if(fx.includes(oldFx))state.fx=oldFx;if(oldMotion!==null)state.motion=oldMotion==='1';}}catch{}}
 read();
 const node=(tag,id,cls,text)=>{const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+// Two cooperating, same-origin module windows. Never reload an existing recorder.
+const names={suite:'hap-suite:'+base.pathname,mvr:'hap-mvr:'+base.pathname};
+const selfModule=isMvr?'mvr':'suite', otherModule=isMvr?'suite':'mvr';
+if(window===window.top)window.name=names[selfModule];
+const peers={};
+const modulePath=(u,kind)=>u.origin===base.origin&&(kind==='mvr'?u.pathname===base.pathname+'recorder.html':[base.pathname,base.pathname+'index.html',base.pathname+'private.html'].includes(u.pathname));
+function navigateModule(url){
+ const u=new URL(url,location.href),kind=modulePath(u,'mvr')?'mvr':'suite';
+ if(!modulePath(u,kind)||kind===selfModule)return null;
+ let w=peers[kind];
+ // The opener is trusted only if it is our exact same-origin companion module.
+ if(!w||w.closed){try{if(window.opener&&!window.opener.closed&&modulePath(new URL(window.opener.location.href),kind))w=window.opener;}catch{}}
+ if(!w||w.closed)w=window.open('',names[kind]);
+ if(!w){alert(root.lang.startsWith('pt')?'Permite a abertura do separador da Suite/MVR no navegador.':'Allow the Suite/MVR tab to open in your browser.');return null;}
+ peers[kind]=w;
+ try{
+  const current=new URL(w.location.href);
+  if(current.href==='about:blank'){w.location.replace(u.href);}
+  else if(modulePath(current,kind)){
+   if(kind==='suite'&&u.hash)w.HAPModuleAction?.(u.hash);
+  }else{alert(root.lang.startsWith('pt')?'O separador está noutra página. Fecha-o ou regressa à Suite/MVR.':'The companion tab is on another page. Close it or return to Suite/MVR.');return null;}
+  w.focus();return w;
+ }catch{alert(root.lang.startsWith('pt')?'O separador da Suite/MVR não está acessível. Verifica-o antes de continuar.':'The Suite/MVR tab is not accessible. Check it before continuing.');return null;}
+}
+window.HAPNavigateModule=navigateModule;
+if(!isMvr)window.HAPModuleAction=hash=>{if(hash==='#hap-appearance')openAppearance();else if(hash==='#hap-credits')document.getElementById('hapFooterCredits')?.click();};
 const labelNodes=[];
 function translated(e,pt,en=pt){labelNodes.push([e,pt,en]);e.textContent=pt;return e;}
-function link(id,pt,en,url,active){const a=translated(node('a',id),pt,en);a.href=url.href;if(active){a.setAttribute('aria-current','page');a.addEventListener('click',e=>e.preventDefault());}else{a.target='_blank';a.rel='noopener noreferrer';}return a;}
+function link(id,pt,en,url,active){const a=translated(node('a',id),pt,en);a.href=url.href;if(active){a.setAttribute('aria-current','page');a.addEventListener('click',e=>e.preventDefault());}else if(isMvr){a.target=names.suite;a.addEventListener('click',e=>{e.preventDefault();navigateModule(a.href);});}return a;}
 const shell=node('div','hap-suite-shell','hap-suite-shell');shell.setAttribute('role','banner');shell.setAttribute('data-hap27-ignore','1');
 const brand=node('div',null,'hap-shell-brand'),mono=node('img',null,'hap-shell-monogram'),words=node('div');
 mono.src=window.HAP_CREDIT_EMBLEM;mono.alt='Hunters Anti Pest';mono.width=76;mono.height=50;words.append(node('h1',null,'hap-shell-name','TW HAP Tactical Suite'),translated(node('p',null,'hap-shell-module'),isMvr?'MVR · Master Vanguard Recorder':'Centro de comando',isMvr?'MVR · Master Vanguard Recorder':'Command center'));
 brand.append(mono,words);const nav=node('div',null,'hap-shell-actions');
-const suiteUrl=new URL(base);suiteUrl.searchParams.set('v','RC14-Unified-FIX5');
+const suiteUrl=new URL(base);suiteUrl.searchParams.set('v','RC14-Unified-FIX6');
 const settings=new URL(suiteUrl);settings.hash='hap-appearance';
 const creditsUrl=new URL(suiteUrl);creditsUrl.hash='hap-credits';
 const suiteLink=link('hapShellSuite','Tactical Suite','Tactical Suite',suiteUrl,false);
