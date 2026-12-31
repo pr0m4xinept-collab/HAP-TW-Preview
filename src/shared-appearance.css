@@ -196,3 +196,6 @@ html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #units .ua-selected td,
 html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #brows tr.dragging{
  background:color-mix(in srgb,var(--hap-accent) 15%,var(--hap-panel))!important;color:var(--hap-text)!important
 }
+#mvrEditor .ed-scrubber{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;flex:1 1 200px}
+#mvrEditor .ed-scrubber input{grid-column:1 / -1;width:100%;accent-color:var(--hap-accent)}
+#mvrEditor #edScrubTime{color:var(--hap-muted);font-variant-numeric:tabular-nums}

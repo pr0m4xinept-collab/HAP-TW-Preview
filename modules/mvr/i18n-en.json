@@ -127,5 +127,10 @@
   "Ajustar (sem cortar)": "Fit (no crop)",
   "Preencher (recortar)": "Fill (crop)",
   "Fotogramas por segundo": "Frames per second",
-  "Qualidade de exportação": "Export quality"
+  "Qualidade de exportação": "Export quality",
+  "Estabilidade · 720p/30 · direto, sem máscara": "Stability · 720p/30 · direct, no mask",
+  "Interrupções da fonte": "Source interruptions",
+  "Velocidade do segmento": "Clip speed",
+  "Restaurar segmento original": "Restore original clip",
+  "Posição no segmento": "Clip playhead"
 }

@@ -25,7 +25,8 @@ class RecorderCatalog(HTMLParser):
     def handle_data(self,data):
         if not self.skip:self.add(data)
 def upgraded_recorder():
-    return runpy.run_path(str(root/'tools/editor-upgrade.py'))['upgrade'](original_recorder_bytes().decode('utf-8'))
+    raw=runpy.run_path(str(root/'tools/editor-upgrade.py'))['upgrade'](original_recorder_bytes().decode('utf-8'))
+    return runpy.run_path(str(root/'tools/recording-upgrade.py'))['upgrade'](raw)
 def config():
     parser=RecorderCatalog();parser.feed(upgraded_recorder())
     en=json.loads((root/'modules/mvr/i18n-en.json').read_text())

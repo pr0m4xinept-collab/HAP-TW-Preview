@@ -16,4 +16,8 @@ def upgrade(out):
     one('const s=Math.min(canvas.width/player.videoWidth,h/player.videoHeight),w=player.videoWidth*s','const s=(spec.fit===\'cover\'?Math.max:Math.min)(canvas.width/player.videoWidth,h/player.videoHeight),w=player.videoWidth*s')
     one("for(const c of clips){if(signal.aborted)throw Error('Exportação cancelada.');","for(const c of clips){if(signal.aborted)throw Error('Exportação cancelada.');if(gain)gain.gain.value=c.volume??1;")
     one('rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4000000});','rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:spec.rate});')
+    one("duration=()=>clips.reduce((n,c)=>n+c.end-c.start,0)","duration=()=>clips.reduce((n,c)=>n+(c.end-c.start)/(c.speed??1),0)")
+    one("if(gain)gain.gain.value=c.volume??1;","if(gain)gain.gain.value=c.volume??1;player.defaultPlaybackRate=c.speed??1;player.playbackRate=c.speed??1;")
+    one("(done+Math.max(0,player.currentTime-c.start))/duration()","(done+Math.max(0,player.currentTime-c.start)/(c.speed??1))/duration()")
+    one("done+=c.end-c.start;","done+=(c.end-c.start)/(c.speed??1);")
     return out

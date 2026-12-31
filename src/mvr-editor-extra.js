@@ -1,5 +1,5 @@
 // Additive controls. All edits use the original in-memory history and never mutate assets.
-const newControls=['edMarkIn','edMarkOut','edDuplicate','edClipVolume','edAspect','edFit','edFPS','edRate'];
+const newControls=['edMarkIn','edMarkOut','edDuplicate','edClipVolume','edAspect','edFit','edFPS','edRate','edClipSpeed','edResetClip','edScrub'];
 function outputSpec(){
  const h=Number(E('edSize').value), [a,b]=E('edAspect').value.split(':').map(Number);
  // In portrait, resolution means short side; landscape uses height as before.
@@ -12,12 +12,13 @@ function renderExtras(){
  E('edTimelineInfo').textContent=clips.length+' · '+timeLabel(total);
  timeline.replaceChildren(...clips.map((x,i)=>{
   const b=document.createElement('button');b.type='button';b.disabled=working;b.dataset.index=i;b.setAttribute('aria-pressed',String(i===index));
-  b.textContent=(i+1)+' · '+timeLabel(x.end-x.start);b.title=x.asset.name+' · '+x.start.toFixed(2)+'–'+x.end.toFixed(2)+' s';
-  b.style.flexGrow=String(Math.max(.05,x.end-x.start));b.onclick=()=>{index=i;render();};return b;
+  b.textContent=(i+1)+' · '+timeLabel((x.end-x.start)/(x.speed??1));b.title=x.asset.name+' · '+x.start.toFixed(2)+'–'+x.end.toFixed(2)+' s';
+  b.style.flexGrow=String(Math.max(.05,(x.end-x.start)/(x.speed??1)));b.onclick=()=>{index=i;render();};return b;
  }));
  E('edClipVolume').value=Math.round((c?.volume??1)*100);E('edVolumeValue').textContent=E('edClipVolume').value+'%';
- v.volume=c?.volume??1;
- for(const id of newControls)E(id).disabled=working||(!c&&['edMarkIn','edMarkOut','edDuplicate','edClipVolume'].includes(id));
+ v.volume=c?.volume??1;v.defaultPlaybackRate=c?.speed??1;v.playbackRate=c?.speed??1;E('edClipSpeed').value=String(c?.speed??1);
+ E('edScrub').min=c?.start??0;E('edScrub').max=c?.end??1;updateScrub();
+ for(const id of newControls)E(id).disabled=working||(!c&&['edMarkIn','edMarkOut','edDuplicate','edClipVolume','edClipSpeed','edResetClip','edScrub'].includes(id));
  const spec=outputSpec();E('edOutputInfo').textContent=spec.width+' × '+spec.height+' · '+spec.fps+' fps · '+(spec.rate/1e6)+' Mbps';
 }
 function markCursor(which){
@@ -31,3 +32,9 @@ E('edDuplicate').onclick=()=>{if(working||!clips[index])return;checkpoint();clip
 E('edClipVolume').oninput=()=>{E('edVolumeValue').textContent=E('edClipVolume').value+'%';v.volume=Number(E('edClipVolume').value)/100;};
 E('edClipVolume').onchange=()=>{if(!clips[index]||working)return;checkpoint();clips[index].volume=Number(E('edClipVolume').value)/100;render(false);};
 for(const id of ['edSize','edAspect','edFit','edFPS','edRate'])E(id).addEventListener('change',renderExtras);
+
+function updateScrub(){const c=clips[index];if(!c)return;const t=Math.min(c.end,Math.max(c.start,v.currentTime));E('edScrub').value=String(t);E('edScrubTime').textContent=timeLabel((t-c.start)/(c.speed??1));}
+v.addEventListener('timeupdate',updateScrub);v.addEventListener('loadedmetadata',updateScrub);
+E('edScrub').oninput=()=>{const c=clips[index];if(working||!c||v.src!==c.asset.url||v.readyState<1)return;v.pause();previewEnd=null;v.currentTime=Number(E('edScrub').value);updateScrub();};
+E('edClipSpeed').onchange=()=>{const c=clips[index];if(working||!c)return;checkpoint();c.speed=Number(E('edClipSpeed').value);render(false);};
+E('edResetClip').onclick=()=>{const c=clips[index];if(working||!c)return;checkpoint();c.start=0;c.end=c.asset.duration;c.volume=1;c.speed=1;render(false);};

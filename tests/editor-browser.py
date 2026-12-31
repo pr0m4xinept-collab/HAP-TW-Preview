@@ -36,6 +36,22 @@ def main(executable):
         page.locator('#edPreview').evaluate("e=>e.currentTime=.4")
         page.wait_for_function("!document.getElementById('edPreview').seeking")
         page.locator('#edMarkIn').click();assert abs(float(page.locator('#edIn').input_value())-.4)<.02
+        page.locator('#edClipSpeed').select_option('0.5')
+        assert page.locator('#edPreview').evaluate('e=>e.playbackRate')==0.5
+        page.locator('#edClipSpeed').select_option('2')
+        assert page.locator('#edPreview').evaluate('e=>e.playbackRate')==2
+        page.locator('#edUndo').click()
+        assert page.locator('#edClipSpeed').input_value()=='0.5'
+        page.locator('#edRedo').click()
+        assert page.locator('#edClipSpeed').input_value()=='2'
+        page.locator('#edScrub').evaluate("(e)=>{e.value=.65;e.dispatchEvent(new Event('input',{bubbles:true}))}")
+        page.wait_for_function("!document.getElementById('edPreview').seeking")
+        assert abs(page.locator('#edPreview').evaluate('e=>e.currentTime')-.65)<.04
+        page.locator('#edResetClip').click()
+        assert page.locator('#edClipSpeed').input_value()=='1'
+        assert float(page.locator('#edIn').input_value())==0
+        page.locator('#edUndo').click()
+        assert page.locator('#edClipSpeed').input_value()=='2'
         page.locator('#edSize').select_option('480')
         page.locator('#edAspect').select_option('9:16')
         page.locator('#edFit').select_option('cover')

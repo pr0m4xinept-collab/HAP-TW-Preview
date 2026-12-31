@@ -7,3 +7,8 @@
   <button id="edDuplicate" type="button">Duplicar segmento</button>
   <label>Volume do segmento <input id="edClipVolume" type="range" min="0" max="100" step="5" value="100"><output id="edVolumeValue">100%</output></label>
 </div>
+<div class="edrow ed-tools-extra">
+  <label>Velocidade do segmento <select id="edClipSpeed"><option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
+  <button id="edResetClip" type="button">Restaurar segmento original</button>
+  <label class="ed-scrubber">Posição no segmento <input id="edScrub" type="range" min="0" max="1" step="0.01" value="0"><output id="edScrubTime" data-mvr-i18n-ignore>00:00</output></label>
+</div>
