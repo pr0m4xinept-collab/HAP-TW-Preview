@@ -37,7 +37,7 @@ def audit(executable):
         themes=suite.locator('#hapGlobalTheme option').evaluate_all('(xs)=>xs.map(x=>x.value)')
         assert len(themes)==13
         views=suite.locator('#hapNav button[data-tab],#hapNav button[data-view]').evaluate_all('(xs)=>xs.map(e=>[e.dataset.tab?"data-tab":"data-view",e.dataset.tab||e.dataset.view])')
-        assert ('data-view','home') in views and ('data-view','forumvoice') in views,views
+        assert ['data-view','home'] in views and ['data-view','forumvoice'] in views,views
         def check(scope,theme,name):
             nonlocal total
             result=scope.evaluate(AUDIT)
