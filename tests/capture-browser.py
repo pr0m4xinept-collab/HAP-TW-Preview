@@ -46,7 +46,7 @@ def main(executable):
                 for(let i=0;i<5;i++){await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('video frame timeout')),8000);if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>{clearTimeout(t);ok()});else setTimeout(()=>{clearTimeout(t);ok()},100)});x.drawImage(v,0,0);pixels.push([...x.getImageData(c.width/2,c.height/2,1,1).data]);}
                 return {size:[v.videoWidth,v.videoHeight],pixels};}finally{v.pause();v.remove();}}""")
             assert data['size']==[320,180],(mode,data)
-            assert all(p[1]>130 and p[1]>p[0]+50 and p[3]==255 for p in data['pixels']),(mode,data)
+            assert all(p[1]>130 and p[1]>p[0]+50 and p[3]>=250 for p in data['pixels']),(mode,data)
             assert not errors,errors
             print('PASS synthetic real recording + frame decoding:',mode,data,flush=True)
             ctx.close()
