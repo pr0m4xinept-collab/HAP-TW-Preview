@@ -32,7 +32,8 @@ with sync_playwright() as pw:
     def check(width,height,min_canvas):
         page.wait_for_timeout(650)
         outer=page.locator('#hapMapper').bounding_box();box=canvas.bounding_box()
-        assert outer and abs(outer['width']-width)<3 and abs(outer['height']-height)<3,outer
+        print('mobile rects',width,height,outer,box,page.locator('#hapMapFrame').bounding_box(),frame.locator('#hap-map-panel').bounding_box(),flush=True)
+        assert outer and abs(outer['x'])<3 and abs(outer['y'])<3 and abs(outer['width']-width)<3 and abs(outer['height']-height)<3,outer
         assert box and box['width']>=width*.8 and box['height']>=min_canvas,box
         assert box['x']>=-2 and box['y']>=-2 and box['x']+box['width']<=width+2 and box['y']+box['height']<=height+2,box
         assert frame.locator('#hap88Layout').input_value()=='single'

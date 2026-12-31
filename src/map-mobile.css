@@ -1,6 +1,7 @@
 #hapMobileControls{display:none!important}
 @media (max-width:700px), (pointer:coarse) and (max-width:1100px){
- #hap-map-panel{min-width:0!important;min-height:0!important}
+ html,body{height:100%!important;width:100%!important;margin:0!important;overflow:hidden!important}
+ #hap-map-panel{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important}
  #hap-map-panel>header{flex:0 0 auto!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;min-width:0!important;gap:4px!important;touch-action:pan-x}
  #hap-map-panel>header>div:first-of-type:not(.hm-a73sides){display:none!important}
  #hap-map-panel>header .hm-a73sides,#hap-map-panel .hm-a82nav{display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;min-width:max-content!important;justify-content:flex-start!important}
@@ -11,6 +12,8 @@
  #hap-map-panel #hapMapQuickSearch{flex:0 0 48%!important;min-width:110px!important;max-width:240px;font-size:16px!important;min-height:36px!important}
  #hap-map-panel .hm-maptools{flex:0 0 auto!important;min-width:0!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;justify-content:flex-start!important;touch-action:pan-x;gap:4px!important;padding:3px!important}
  #hap-map-panel .hm-maptools>*{flex-shrink:0!important;white-space:nowrap}
+ #hap-map-panel .hm-maptools [data-id=scaleinfo]{flex:0 0 150px!important;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important;order:2}
+ #hap-map-panel .hm-maptools :is([data-id=minus],[data-id=plus]){order:-2}
  #hap-map-panel .hm-a88mainlabel{max-width:160px!important;overflow:hidden!important;text-overflow:ellipsis}
  #hap-map-panel .hm-a88quick{display:none!important}
  #hap-map-panel.hap-mobile-controls-open .hm-a88quick{display:flex!important;flex-wrap:nowrap!important;min-width:0!important;overflow-x:auto!important;touch-action:pan-x}
@@ -21,6 +24,6 @@
  #hap-map-panel .hm-a82drawer{max-width:100%!important}
  #hap-map-panel .hm-a88overviewhint{white-space:normal!important}
 }
-@media (max-height:500px) and (max-width:1100px){
+@media (max-height:500px) and (max-width:700px), (max-height:500px) and (pointer:coarse) and (max-width:1100px){
  #hap-map-panel:not(.hap-mobile-controls-open) .hm-a65bar{display:none!important}
 }
