@@ -51,3 +51,14 @@
 #mvrMobileSupport .controls{display:flex;flex-wrap:wrap;gap:8px}
 #mvrMobileSupport .controls button{flex:1 1 150px;min-height:44px}
 #edMobileTools button{min-height:44px}
+/* Mobile audit: long labels and native file inputs must not clip past the viewport. */
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ html.hap-layout-suite main :is(.line,.pf-main) > label{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal}
+ html.hap-layout-suite main label:has(>input[type=file]),html.hap-layout-suite main label:has(>select){display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;max-width:100%;min-width:0;box-sizing:border-box;white-space:normal!important}
+ html.hap-layout-suite main label > :is(input[type=file],select){display:block;max-width:100%!important;min-width:0!important;width:100%!important;box-sizing:border-box}
+ html.hap-layout-suite main :is(.line,.pf-main) > label:has(>input[type=file]),html.hap-layout-suite main :is(.line,.pf-main) > label:has(>select){flex:1 1 100%;width:100%!important}
+ html.hap-layout-suite #hapReports{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box}
+ html.hap-layout-suite #hapReportFrame{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important}
+ html.hap-layout-suite body>details:has(>summary):last-of-type{box-sizing:border-box;max-width:calc(100vw - 24px)!important}
+ html.hap-layout-suite body>details:has(>summary):last-of-type>summary{white-space:normal;overflow-wrap:anywhere}
+}

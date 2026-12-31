@@ -40,6 +40,7 @@ def main(executable):
                 check(suite,f'{width}x{height}:{val}')
                 if val=='reports':
                     report=suite.locator('#hapReportFrame').element_handle().content_frame()
+                    print('REPORT RECT',width,suite.locator('#hapReportFrame').bounding_box(),report.evaluate('()=>[innerWidth,document.documentElement.clientWidth,devicePixelRatio]'),flush=True)
                     check(report,f'{width}x{height}:report')
             print('PASS navigated Suite modules',width,height,flush=True)
         suite.set_viewport_size({'width':393,'height':873})

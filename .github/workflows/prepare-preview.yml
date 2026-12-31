@@ -35,7 +35,7 @@ jobs:
           python tests/mobile-suite-browser.py --executable "$EXE"
           python tests/browser-smoke.py recorder-preview/index.html --executable "$EXE"
           python tests/mvr-browser.py --executable "$EXE"
-          # FIX9: include real 1440p and 2000p exports.
+          # FIX11: mobile layout regression fixes, plus real 1440p and 2000p exports.
           python tests/capture-browser.py --executable "$EXE"
           python tests/editor-browser.py --executable "$EXE"
           python tests/theme-audit.py --executable "$EXE"
