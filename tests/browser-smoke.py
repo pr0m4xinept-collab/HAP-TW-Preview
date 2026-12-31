@@ -82,13 +82,25 @@ def run(path, executable, private=False):
                 themes=page.locator('#hapGlobalTheme option').evaluate_all('(xs)=>xs.map(x=>x.value)')
                 for theme in themes:
                     page.locator('#hapGlobalTheme').evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("change",{bubbles:true}))}',theme)
-                    for selector in ['.hm-a88mainlabel','.hm-a82nav button','.hm-a88quick button']:
-                        el=frame.locator(selector).first
-                        if not el.count(): continue
-                        ratio=el.evaluate('''(e)=>{const lum=c=>{const a=c.match(/[\\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return a[0]*.2126+a[1]*.7152+a[2]*.0722};let n=e,bg;while(n){bg=getComputedStyle(n).backgroundColor;if(bg!=='rgba(0, 0, 0, 0)')break;n=n.parentElement}const a=lum(getComputedStyle(e).color),b=lum(bg);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)}''')
-                        assert ratio>=4.5,(theme,selector,ratio)
+                    checks=[(frame,sel,False) for sel in ['.hm-a88mainlabel','.hm-a82nav button','.hm-a88quick button']]
+                    if theme!='tw-classic':
+                        checks += [(page,sel,True) for sel in ['#hapMapWindowBar #hap73Move','#hapMapWindowBar button']]
+                        checks += [(frame,sel,True) for sel in ['.hm-a93group strong','.hm-a88shortcut button','.hm-a88overviewhint','.hm-a93group .hm-a88tribe span']]
+                        # Verify intended surface colors as well as readable foregrounds.
+                        for scope,sel in [(page,'#hapMapWindowBar'),(frame,'.hm-a93group'),(frame,'.hm-a88overviewhint')]:
+                            elements=scope.locator(sel)
+                            assert elements.count()>0,(theme,sel)
+                            for el in elements.all():
+                                assert el.evaluate('(e)=>getComputedStyle(e).backgroundColor===("rgb("+getComputedStyle(e.ownerDocument.documentElement).getPropertyValue("--hap-panel").trim().slice(1).match(/../g).map(v=>parseInt(v,16)).join(", ")+")")'),(theme,sel)
+                    for scope,selector,required in checks:
+                        elements=scope.locator(selector)
+                        if required: assert elements.count()>0,(theme,selector)
+                        for el in elements.all() if required else [elements.first]:
+                            if not el.count(): continue
+                            ratio=el.evaluate('''(e)=>{const lum=c=>{const a=c.match(/[\\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return a[0]*.2126+a[1]*.7152+a[2]*.0722};let n=e,bg;while(n){bg=getComputedStyle(n).backgroundColor;if(bg!=='rgba(0, 0, 0, 0)')break;n=n.parentElement}const a=lum(getComputedStyle(e).color),b=lum(bg);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)}''')
+                            assert ratio>=4.5,(theme,selector,el.text_content(),ratio)
                 page.locator('#hapGlobalTheme').evaluate('(e)=>{e.value="tw-classic";e.dispatchEvent(new Event("change",{bubbles:true}))}')
-                print('PASS 13 theme contrast checks on map title and controls; classic restored before drawing tests')
+                print('PASS 13 theme contrast checks including parent window, relation groups, chips and overview hint; classic restored before drawing tests')
             if 'function rc13Path(' in source:
                 frame.locator('#hapRC12Draw').click()
                 frame.locator('#tools').wait_for(state='visible')

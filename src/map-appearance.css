@@ -22,3 +22,31 @@ html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(butto
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(th,td){background:var(--hap-panel);color:var(--hap-text);border-color:var(--hap-line)}
 /* Keep classic native map styling except the verified title/toolbar pair. */
 html[data-hap-theme="tw-classic"] #hap-map-panel .hm-a88mainlabel{color:#49311f!important}
+
+/* FIX3 — relationship groups / chips and overview hint. Keep the relation strip, swatch and map canvas unchanged. */
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(.hm-a93group,.hm-a88shortcut,.hm-a88overviewhint){
+ background:var(--hap-panel)!important;color:var(--hap-text)!important
+}
+/* Only recolour the non-semantic border edges; left stripe encodes diplomacy. */
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel .hm-a93group{
+ border-top-color:var(--hap-line)!important;border-right-color:var(--hap-line)!important;border-bottom-color:var(--hap-line)!important
+}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel .hm-a88shortcut{
+ border-color:var(--hap-line)!important
+}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel .hm-a88shortcut button{
+ background:var(--hap-well)!important;color:var(--hap-text)!important
+}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel .hm-a93group :is(strong,.hm-a93chips>span){
+ color:var(--hap-text)!important
+}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel .hm-a93group .hm-a88tribe{
+ background:var(--hap-well)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important
+}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel .hm-a93group .hm-a88tribe span{
+ color:var(--hap-text)!important
+}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel input::placeholder{
+ color:var(--hap-muted)!important;opacity:1
+}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel input[type=range]{accent-color:var(--hap-accent)}

@@ -76,3 +76,28 @@ html[data-hap-theme] .hap-shared-footer .hap-footer-credits{display:inline-flex!
 html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(.h20-credit-grid>article,.h20-tip,.h20-history,.h20-disclaimer,.h20-credit-hero,.h20-intro){background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}
 html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(.h20-credit-hero,.h20-intro,.h20-credit-grid,.h20-tip,.h20-history,.h20-disclaimer) :is(p,span,legend,div,li):not([style*="color"]){color:var(--hap-text)!important}
 @media(max-width:700px){.hap-shell-monogram{width:64px;height:43px}.hap-shared-footer{padding:14px 12px}}
+
+/* FIX3 — the movable map's outer window lives in the parent document, not the map iframe. */
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapper,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapper>#hapMapWindowBar,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapper :is(#hap78Hint,#hap78Notice,dialog,#hapMapStart){
+ background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapper>#hapMapWindowBar #hap73Move{
+ color:var(--hap-text)!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapper>#hapMapWindowBar button{
+ color:var(--hap-text)!important;background:var(--hap-well)!important;border-color:var(--hap-line)!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapper>#hapMapWindowBar :is(#hap78Detach[aria-pressed=true],#hap95OuterHome){
+ color:var(--hap-on-accent)!important;background:var(--hap-accent)!important;border-color:var(--hap-accent)!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapper>#hapMapWindowBar #hap73Close{
+ color:#fff!important;background:#963b32!important;border-color:#c66a5f!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapper>#hapMapFrame{
+ background:var(--hap-bg)!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapper>#hap73Grip{
+ background:var(--hap-well)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important
+}
