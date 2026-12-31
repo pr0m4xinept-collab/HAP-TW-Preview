@@ -63,7 +63,8 @@ def audit(executable):
                     check(report,theme,'report frame')
                     if theme!='tw-classic':
                         for selector,token in [('.flow-fold','--hap-panel'),('.flow-steps span[aria-current=step]','--hap-accent'),('.flow-steps span:not([aria-current])','--hap-raised')]:
-                            assert report.locator(selector).first.evaluate('''(e,t)=>{const s=getComputedStyle(e),p=getComputedStyle(document.documentElement).getPropertyValue(t).trim(),c=document.createElement('span');c.style.color=p;document.body.append(c);const expected=getComputedStyle(c).color;c.remove();return s.backgroundColor===expected}''',token),(theme,selector)
+                            actual,expected=report.locator(selector).first.evaluate('''(e,t)=>{const p=getComputedStyle(document.documentElement).getPropertyValue(t).trim();return [getComputedStyle(e).backgroundColor,'rgb('+p.slice(1).match(/../g).map(x=>parseInt(x,16)).join(', ')+')']}''',token)
+                            assert actual==expected,(theme,selector,actual,expected)
 
             suite.locator('#hapFooterCredits').evaluate('(e)=>e.click()')
             suite.wait_for_timeout(480);check(suite,theme,'credits')

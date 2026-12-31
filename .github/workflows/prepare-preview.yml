@@ -33,7 +33,7 @@ jobs:
           EXE="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
           python tests/browser-smoke.py recorder-preview/index.html --executable "$EXE"
           python tests/mvr-browser.py --executable "$EXE"
-          # FIX5: test with embedded synthetic media; no FFmpeg requirement on runners.
+          # FIX5: test with embedded synthetic media and direct report palette audit.
           python tests/editor-browser.py --executable "$EXE"
           python tests/theme-audit.py --executable "$EXE"
       - name: Package exact verified public files

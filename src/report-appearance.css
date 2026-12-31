@@ -20,7 +20,7 @@ html[data-hap-theme]:not([data-hap-theme="tw-classic"]) button.primary{backgroun
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.flow-fold,.flow-body,.preset-box,.share-option,.evidence-box,.origin-note,#review,.hap-unitnote,.hap-private-label,.all-check,.report .subject,.hap54-guide){
  background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important;box-shadow:none!important
 }
-html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.flow-fold>summary,.flow-fold[open]>summary,.flow-steps span,.report-link,#review .mapgrid label,.unitTable th,.builds table th){
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.flow-fold>summary,.flow-fold[open]>summary,.flow-steps span,.report-link,.unitTable th,.builds table th){
  background:var(--hap-raised)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important
 }
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.unitTable td,.builds td){background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}
@@ -38,3 +38,7 @@ html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(#flowStep1,#flowStep
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(#flowStep1,#flowStep2,#flowStep3)[aria-current=step] b{
  background:var(--hap-accent)!important;color:#101820!important;border-color:var(--hap-accent)!important
 }
+
+/* Keep review controls separate from the step selector to avoid ID specificity leakage. */
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #review .mapgrid label{background:var(--hap-raised)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) body .flow-steps>span:is(#flowStep1,#flowStep2,#flowStep3)[aria-current=step]{background:var(--hap-accent)!important;color:#101820!important;border-color:var(--hap-accent)!important}
