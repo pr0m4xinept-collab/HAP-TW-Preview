@@ -116,5 +116,16 @@
   "Clássico MVR": "MVR Classic",
   "Animação decorativa": "Decorative animation",
   "O mesmo tema aplica-se à Suite e ao MVR.": "The same theme applies to the Suite and MVR.",
-  "Não foi possível guardar a aparência neste navegador.": "Appearance could not be saved in this browser."
+  "Não foi possível guardar a aparência neste navegador.": "Appearance could not be saved in this browser.",
+  "Linha temporal": "Timeline",
+  "Início no cursor": "Set in at playhead",
+  "Fim no cursor": "Set out at playhead",
+  "Duplicar segmento": "Duplicate segment",
+  "Volume do segmento": "Clip volume",
+  "Proporção": "Aspect ratio",
+  "Enquadramento": "Framing",
+  "Ajustar (sem cortar)": "Fit (no crop)",
+  "Preencher (recortar)": "Fill (crop)",
+  "Fotogramas por segundo": "Frames per second",
+  "Qualidade de exportação": "Export quality"
 }

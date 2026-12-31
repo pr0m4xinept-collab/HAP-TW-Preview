@@ -26,7 +26,7 @@ def main(executable):
             page.locator('#hap95RecLaunch').click()
         rec=opened.value;rec.on('pageerror',lambda e:errors.append(str(e)))
         rec.wait_for_load_state('domcontentloaded')
-        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX4'
+        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX5'
         assert 'V3.35' in rec.title()
         expect(rec.locator('#captureType')).to_be_attached()
         assert rec.locator('#captureType option').evaluate_all('(xs)=>xs.map(x=>x.value)')==['monitor','window','browser']
@@ -43,7 +43,7 @@ def main(executable):
         assert rec.locator('.hap-shell-monogram').get_attribute('src')==page.locator('.hap-shell-monogram').get_attribute('src')
         expect(page.locator('#hapFooterCredits')).to_be_visible()
         expect(rec.locator('#hapMvrCredits')).to_be_visible()
-        assert rec.locator('#hapMvrCredits').get_attribute('href')==origin+'/?v=RC14-Unified-FIX4#hap-credits'
+        assert rec.locator('#hapMvrCredits').get_attribute('href')==origin+'/?v=RC14-Unified-FIX5#hap-credits'
         with context.expect_page() as credits_popup:
             rec.locator('#hapMvrCredits').click()
         credits_page=credits_popup.value
@@ -53,10 +53,10 @@ def main(executable):
         assert not rec.locator('#mvrTheme').is_visible()
         assert rec.locator('#hapShellAppearance').get_attribute('target')=='_blank'
         assert rec.locator('#hapShellSuite').get_attribute('target')=='_blank'
-        assert rec.locator('#hapShellSuite').get_attribute('href')==origin+'/?v=RC14-Unified-FIX4'
-        assert rec.locator('#hapShellAppearance').get_attribute('href')==origin+'/?v=RC14-Unified-FIX4#hap-appearance'
+        assert rec.locator('#hapShellSuite').get_attribute('href')==origin+'/?v=RC14-Unified-FIX5'
+        assert rec.locator('#hapShellAppearance').get_attribute('href')==origin+'/?v=RC14-Unified-FIX5#hap-appearance'
         assert page.locator('#hap-suite-shell #hap95RecLaunch').count()==1
-        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX4'
+        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX5'
         page.locator('#hapShellAppearance').click()
         expect(page.locator('#hapGlobalTheme')).to_be_visible()
         expect(page.locator('#hapShellAppearance')).to_be_hidden()

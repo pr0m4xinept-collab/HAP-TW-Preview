@@ -69,3 +69,5 @@
 - Browser fixture seeded with two selected synthetic tribes so the non-own tribe drag grip is actually present; the own tribe intentionally has no grip.
 
 - Unified FIX4 scope: all 13 theme palettes, missing legacy surfaces in calculators, planning, settings, help, credits, map, report and MVR; focus and control contrast. Scoped text-only contrast fallback for dynamic UI, no source RC13/MVR or data changes. Preserve FIX3 before promotion; run browser and full regressions in CI, including actual visible text across views and all theme choices. No physical capture or game-account testing.
+
+- Unified FIX5: theme palette coverage for inline quick guides and actual sandboxed report step/fold surfaces. Editor: timeline with duration and segment navigation; duplicate, mark in/out from playhead, clip gain with existing undo/redo, aspect ratio/fit/fps/bitrate settings; default export remains unchanged. Media is local/in-memory and original files unchanged. Added test for actual synthetic clip export dimensions and report iframe surface colours. Preserve FIX4 and A107.

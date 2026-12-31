@@ -55,6 +55,16 @@ def audit(executable):
                 suite.evaluate("()=>document.querySelectorAll('details').forEach(e=>{if(e.getClientRects().length)e.open=true})")
                 suite.wait_for_timeout(480)
                 check(suite,theme,val)
+                if theme!='tw-classic':
+                    assert suite.locator('#hap54ContextHelp').evaluate('''e=>{const s=getComputedStyle(e),p=getComputedStyle(document.documentElement).getPropertyValue('--hap-panel').trim(),c=document.createElement('span');c.style.color=p;document.body.append(c);const expected=getComputedStyle(c).color;c.remove();return s.backgroundColor===expected}'''),(theme,val,'quick guide background')
+                if val=='reports':
+                    report=suite.locator('#hapReportFrame').element_handle().content_frame()
+                    expect(report.locator('html')).to_have_attribute('data-hap-readability-scanned',theme,timeout=10000)
+                    check(report,theme,'report frame')
+                    if theme!='tw-classic':
+                        for selector,token in [('.flow-fold','--hap-panel'),('.flow-steps span[aria-current=step]','--hap-accent'),('.flow-steps span:not([aria-current])','--hap-raised')]:
+                            assert report.locator(selector).first.evaluate('''(e,t)=>{const s=getComputedStyle(e),p=getComputedStyle(document.documentElement).getPropertyValue(t).trim(),c=document.createElement('span');c.style.color=p;document.body.append(c);const expected=getComputedStyle(c).color;c.remove();return s.backgroundColor===expected}''',token),(theme,selector)
+
             suite.locator('#hapFooterCredits').evaluate('(e)=>e.click()')
             suite.wait_for_timeout(480);check(suite,theme,'credits')
             for tab in rec.locator('.settings-tabs button').all():

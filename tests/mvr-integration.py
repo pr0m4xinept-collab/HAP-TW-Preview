@@ -11,7 +11,7 @@ assert sha(root/'backup/Tampermonkey_RC13.txt')=='dffef9373baf411a213a4fff436b6d
 for folder,file in [('deploy-assets','private.html'),('recorder-preview','index.html')]:
     generated=(root/folder/'recorder.html').read_bytes()
     assert generated==runpy.run_path(str(root/'tools/integrate-recorder.py'))['recorder_bytes']()
-    assert generated.split(b'<script>\nwindow.MVR_I18N_CONFIG=',1)[0]+b'</body>'+generated.rsplit(b'</body>',1)[1]==original.read_bytes()
+    assert generated.split(b'<script>\nwindow.MVR_I18N_CONFIG=',1)[0]+b'</body>'+generated.rsplit(b'</body>',1)[1]==runpy.run_path(str(root/'tools/integrate-recorder.py'))['upgraded_recorder']().encode('utf-8')
     s=(root/folder/file).read_text()
     assert "style.id='hap95RecorderStyle'" not in s
     assert "frame.hapOpenRecorder=()=>{window.HAP95Recorder?.open();};" in s

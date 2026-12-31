@@ -1,6 +1,6 @@
 """Replace only the legacy screen-recorder script in a generated suite; preserve source."""
 from pathlib import Path
-import hashlib, json, re
+import hashlib, json, re, runpy
 from html.parser import HTMLParser
 root=Path(__file__).resolve().parents[1]
 MVR_HASH='c4bf0df0b6fb1986db7dcc462911234152205dcbffe3391e5c16d657e25cbceb'
@@ -24,8 +24,10 @@ class RecorderCatalog(HTMLParser):
         if tag in ('script','style','svg'):self.skip-=1
     def handle_data(self,data):
         if not self.skip:self.add(data)
+def upgraded_recorder():
+    return runpy.run_path(str(root/'tools/editor-upgrade.py'))['upgrade'](original_recorder_bytes().decode('utf-8'))
 def config():
-    parser=RecorderCatalog();parser.feed(original_recorder_bytes().decode('utf-8'))
+    parser=RecorderCatalog();parser.feed(upgraded_recorder())
     en=json.loads((root/'modules/mvr/i18n-en.json').read_text())
     parser.keys.update(en)
     parser.keys.add('Abrir gravador e editor num separador independente')
@@ -72,7 +74,7 @@ def integrate_appearance(out,recorder=False):
     assert a>=0 and out[a:].startswith('</body></html>')
     return out[:a]+'<style id="hap-shared-appearance">'+css+'</style><script>'+code+'</script>'+out[a:]
 def recorder_bytes():
-    raw=original_recorder_bytes().decode('utf-8')
+    raw=upgraded_recorder()
     marker='</body>'
     assert raw.count(marker)==1
     c=config();payload={'keys':c['keys'],'languages':c['languages']}

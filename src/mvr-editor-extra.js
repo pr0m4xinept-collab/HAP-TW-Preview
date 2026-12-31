@@ -1,0 +1,33 @@
+// Additive controls. All edits use the original in-memory history and never mutate assets.
+const newControls=['edMarkIn','edMarkOut','edDuplicate','edClipVolume','edAspect','edFit','edFPS','edRate'];
+function outputSpec(){
+ const h=Number(E('edSize').value), [a,b]=E('edAspect').value.split(':').map(Number);
+ // In portrait, resolution means short side; landscape uses height as before.
+ const height=Math.round((a<b?h*b/a:h)/2)*2,width=Math.round((a<b?h:h*a/b)/2)*2;
+ return {width,height,fps:Number(E('edFPS').value),rate:Number(E('edRate').value),fit:E('edFit').value};
+}
+function timeLabel(s){return [Math.floor(s/60), (s%60).toFixed(2).padStart(5,'0')].join(':')}
+function renderExtras(){
+ const c=clips[index],total=duration(),timeline=E('edTimeline');
+ E('edTimelineInfo').textContent=clips.length+' · '+timeLabel(total);
+ timeline.replaceChildren(...clips.map((x,i)=>{
+  const b=document.createElement('button');b.type='button';b.disabled=working;b.dataset.index=i;b.setAttribute('aria-pressed',String(i===index));
+  b.textContent=(i+1)+' · '+timeLabel(x.end-x.start);b.title=x.asset.name+' · '+x.start.toFixed(2)+'–'+x.end.toFixed(2)+' s';
+  b.style.flexGrow=String(Math.max(.05,x.end-x.start));b.onclick=()=>{index=i;render();};return b;
+ }));
+ E('edClipVolume').value=Math.round((c?.volume??1)*100);E('edVolumeValue').textContent=E('edClipVolume').value+'%';
+ v.volume=c?.volume??1;
+ for(const id of newControls)E(id).disabled=working||(!c&&['edMarkIn','edMarkOut','edDuplicate','edClipVolume'].includes(id));
+ const spec=outputSpec();E('edOutputInfo').textContent=spec.width+' × '+spec.height+' · '+spec.fps+' fps · '+(spec.rate/1e6)+' Mbps';
+}
+function markCursor(which){
+ const c=clips[index];if(working||!c||v.src!==c.asset.url)return;
+ const t=Math.round(v.currentTime*100)/100,a=which==='in'?t:c.start,b=which==='out'?t:c.end;
+ if(!validRange(a,b,c.asset.duration))return status('Intervalo inválido: verifica início e fim.');
+ checkpoint();c.start=a;c.end=b;render(false);status('Corte aplicado.');
+}
+E('edMarkIn').onclick=()=>markCursor('in');E('edMarkOut').onclick=()=>markCursor('out');
+E('edDuplicate').onclick=()=>{if(working||!clips[index])return;checkpoint();clips.splice(index+1,0,{...clips[index]});index++;render();};
+E('edClipVolume').oninput=()=>{E('edVolumeValue').textContent=E('edClipVolume').value+'%';v.volume=Number(E('edClipVolume').value)/100;};
+E('edClipVolume').onchange=()=>{if(!clips[index]||working)return;checkpoint();clips[index].volume=Number(E('edClipVolume').value)/100;render(false);};
+for(const id of ['edSize','edAspect','edFit','edFPS','edRate'])E(id).addEventListener('change',renderExtras);

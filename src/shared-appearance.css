@@ -143,3 +143,23 @@ html.hap-layout-mvr[data-hap-theme] :is(.result-check,.backup-status)[data-type=
 html.hap-layout-mvr[data-hap-theme] .preview .placeholder{color:#bdc9d7!important}
 html.hap-layout-mvr[data-hap-theme] .preview .placeholder strong{color:#f0f3f8!important}
 html.hap-layout-mvr[data-hap-theme] :is(.record-button,.danger){color:#fff!important;background:#963b42!important;border-color:#c66a72!important}
+
+/* FIX5: quick help is created at runtime with inline classic colours. */
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .hap54-guide{background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .hap54-guide>summary{background:var(--hap-raised)!important;color:var(--hap-text)!important;padding:6px;border-radius:4px}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .hap54-guide>div>div{border-top-color:var(--hap-line)!important;color:var(--hap-text)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .hap54-guide>div>div>strong{color:var(--hap-accent)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hapReportFrame{background:var(--hap-bg)!important}
+
+/* Video editor workspace: timeline and output settings share the Suite design. */
+#mvrEditor .ed-timeline-block{margin:14px 0;padding:12px;border:1px solid var(--hap-line);background:var(--hap-panel);border-radius:8px;color:var(--hap-text)}
+#mvrEditor .ed-timeline-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+#mvrEditor #edTimelineInfo,#mvrEditor #edOutputInfo{color:var(--hap-muted);font-variant-numeric:tabular-nums}
+#mvrEditor #edTimeline{display:flex;gap:4px;overflow-x:auto;padding:3px 1px 5px}
+#mvrEditor #edTimeline button{min-width:76px;flex-basis:0;font:600 12px/1.35 Arial,sans-serif;white-space:nowrap;min-height:44px}
+html[data-hap-theme] #mvrEditor #edTimeline button[aria-pressed=true]{background:var(--hap-accent)!important;color:var(--hap-on-accent)!important;border-color:var(--hap-accent)!important}
+#mvrEditor :is(.ed-tools-extra,.ed-output-extra){padding:10px;border:1px solid var(--hap-line);border-radius:8px;background:var(--hap-panel);gap:10px}
+#mvrEditor .ed-output-extra label{display:grid;gap:5px;flex:1 1 130px}
+#mvrEditor .ed-output-extra select{width:100%;min-height:0}
+#mvrEditor .ed-output-extra output{flex-basis:100%}
+#mvrEditor #edClipVolume{width:110px}

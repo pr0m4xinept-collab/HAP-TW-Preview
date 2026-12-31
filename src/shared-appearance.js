@@ -17,7 +17,7 @@ const shell=node('div','hap-suite-shell','hap-suite-shell');shell.setAttribute('
 const brand=node('div',null,'hap-shell-brand'),mono=node('img',null,'hap-shell-monogram'),words=node('div');
 mono.src=window.HAP_CREDIT_EMBLEM;mono.alt='Hunters Anti Pest';mono.width=76;mono.height=50;words.append(node('h1',null,'hap-shell-name','TW HAP Tactical Suite'),translated(node('p',null,'hap-shell-module'),isMvr?'MVR · Master Vanguard Recorder':'Centro de comando',isMvr?'MVR · Master Vanguard Recorder':'Command center'));
 brand.append(mono,words);const nav=node('div',null,'hap-shell-actions');
-const suiteUrl=new URL(base);suiteUrl.searchParams.set('v','RC14-Unified-FIX4');
+const suiteUrl=new URL(base);suiteUrl.searchParams.set('v','RC14-Unified-FIX5');
 const settings=new URL(suiteUrl);settings.hash='hap-appearance';
 const creditsUrl=new URL(suiteUrl);creditsUrl.hash='hap-credits';
 const suiteLink=link('hapShellSuite','Tactical Suite','Tactical Suite',suiteUrl,false);

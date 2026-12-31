@@ -69,3 +69,5 @@ html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(detai
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(details>summary,.hm-a85group>summary){background:var(--hap-raised)!important;color:var(--hap-text)!important}
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(th,thead td){background:var(--hap-raised)!important;color:var(--hap-text)!important}
 html[data-hap-theme] #hap-map-panel :is(button,input,select,textarea):not([type=color]):not(:disabled){border-color:color-mix(in srgb,var(--hap-muted) 45%,var(--hap-line))}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .hap54-guide{background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .hap54-guide>div>div{border-top-color:var(--hap-line)!important}

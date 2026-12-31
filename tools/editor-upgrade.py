@@ -1,0 +1,19 @@
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+def upgrade(out):
+    def one(a,b):
+        nonlocal out
+        assert out.count(a)==1, a[:120]
+        out=out.replace(a,b,1)
+    one('<label for="edList">', (ROOT/'src/mvr-editor-extra.html').read_text()+'<label for="edList">')
+    one('<progress id="edProgress"',(ROOT/'src/mvr-editor-output.html').read_text()+'<progress id="edProgress"')
+    # Insert new controls before the original render() can invoke them.
+    one("E('edExport').onclick=()=>{E('edProgress')",(ROOT/'src/mvr-editor-extra.js').read_text()+"\nE('edExport').onclick=()=>{E('edProgress')")
+    one("E(id).disabled=working;}\nfunction waitEvent", "E(id).disabled=working;renderExtras();}\nfunction waitEvent")
+    one("let ac,stream,rec,player,raf,stopPromise,parts=[],bytes=0;try{const canvas=document.createElement('canvas'),h=Number(E('edSize').value);canvas.height=h;canvas.width=Math.round(h*16/9/2)*2;", "let ac,gain,stream,rec,player,raf,stopPromise,parts=[],bytes=0;try{const canvas=document.createElement('canvas'),spec=outputSpec(),h=spec.height;canvas.height=h;canvas.width=spec.width;")
+    one('stream=canvas.captureStream(30);if(!E(\'edMute\').checked)',"stream=canvas.captureStream(spec.fps);if(!E('edMute').checked)")
+    one('src.connect(dest);stream.addTrack(dest.stream.getAudioTracks()[0]);','gain=ac.createGain();src.connect(gain);gain.connect(dest);stream.addTrack(dest.stream.getAudioTracks()[0]);')
+    one('const s=Math.min(canvas.width/player.videoWidth,h/player.videoHeight),w=player.videoWidth*s','const s=(spec.fit===\'cover\'?Math.max:Math.min)(canvas.width/player.videoWidth,h/player.videoHeight),w=player.videoWidth*s')
+    one("for(const c of clips){if(signal.aborted)throw Error('Exportação cancelada.');","for(const c of clips){if(signal.aborted)throw Error('Exportação cancelada.');if(gain)gain.gain.value=c.volume??1;")
+    one('rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4000000});','rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:spec.rate});')
+    return out

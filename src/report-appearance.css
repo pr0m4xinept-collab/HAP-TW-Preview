@@ -14,3 +14,22 @@ html[data-hap-theme] select option{background:var(--hap-well);color:var(--hap-te
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.panel,.report,.metric,.reportsection,.buff,.warning,.mast,.sectionhead,.outcome:not(.win):not(.loss),details>summary){background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(button,input:not([type=color]),textarea,select){background:var(--hap-well)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) button.primary{background:var(--hap-accent)!important;color:#101820!important}
+
+/* FIX5: theme surfaces for the embedded report workflow, incl. nested containers.
+   Classic stays parchment; explicitly distinguish the active step, win/loss and warnings. */
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.flow-fold,.flow-body,.preset-box,.share-option,.evidence-box,.origin-note,#review,.hap-unitnote,.hap-private-label,.all-check,.report .subject,.hap54-guide){
+ background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important;box-shadow:none!important
+}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.flow-fold>summary,.flow-fold[open]>summary,.flow-steps span,.report-link,#review .mapgrid label,.unitTable th,.builds table th){
+ background:var(--hap-raised)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important
+}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.unitTable td,.builds td){background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .flow-steps b{background:var(--hap-well)!important;color:var(--hap-text)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.flow-steps [aria-current=step],.flow-steps [aria-current=step] b,.hap-viewtabs button[aria-pressed=true]){
+ background:var(--hap-accent)!important;color:#101820!important;border-color:var(--hap-accent)!important
+}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.status,.meta,.foot,.muted,.origin-note){color:var(--hap-muted)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.mast h1,.mast .brand,.mast>div:last-child){background:var(--hap-well)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important;box-shadow:none!important;text-shadow:none!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .sectionhead{text-shadow:none!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .progress{background:var(--hap-raised)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .warning{background:var(--hap-well)!important;color:#ffd18c!important;border-color:#ffd18c!important}
