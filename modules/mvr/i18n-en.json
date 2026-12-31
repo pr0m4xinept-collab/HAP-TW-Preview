@@ -132,5 +132,9 @@
   "Interrupções da fonte": "Source interruptions",
   "Velocidade do segmento": "Clip speed",
   "Restaurar segmento original": "Restore original clip",
-  "Posição no segmento": "Clip playhead"
+  "Posição no segmento": "Clip playhead",
+  "Preparar cópia do projeto": "Prepare project backup",
+  "Descarregar projeto": "Download project",
+  "Abrir projeto guardado": "Open saved project",
+  "O projeto inclui os vídeos originais e a sequência. Guarda-o em privado; limite de 512 MB.": "The project includes original videos and the sequence. Keep it private; 512 MB limit."
 }

@@ -100,6 +100,7 @@ function publishMvrLanguage(l){
     assert out.count(marker)==1
     return out.replace(marker,'a95CurrentTable=t;publishMvrLanguage(effective);agent.apply(effective,t);',1)
 def integrate(out):
+    out=runpy.run_path(str(root/'tools/map-upgrade.py'))['upgrade'](out)
     marker="style.id='hap95RecorderStyle'"
     assert out.count(marker)==1
     i=out.index(marker);a=out.rfind('<script>',0,i);b=out.index('</script>',i)+len('</script>')

@@ -104,6 +104,17 @@ def run(path, executable, private=False):
                             assert ratio>=4.5,(theme,selector,el.text_content(),ratio)
                 page.locator('#hapGlobalTheme').evaluate('(e)=>{e.value="tw-classic";e.dispatchEvent(new Event("change",{bubbles:true}))}')
                 print('PASS 13 theme contrast checks including parent window, relation groups, chips and overview hint; classic restored before drawing tests')
+            if 'function hapAffiliationDiff(' in source:
+                # The current fixture has player 100 in tribe 10; the older one in tribe 20.
+                # No live game data; both snapshots exist only inside this browser context.
+                earlier={'format':'hap-map-snapshot-v1','world':'pt119.tribalwars.com.pt','time':int(time.time()*1000)-60000,'meta':{},'raw':{'ally':'10,TestOwn,OWN,1,1,100,100,1\n20,TestOther,OTHER,2,2,300,300,2\n','player':'100,TestPlayer,20,1,100,1\n200,OtherPlayer,20,1,200,2\n','village':'1,TestVillage,10,20,100,100,0\n2,OtherVillage,11,21,200,200,0\n3,Barbarian,12,22,0,50,0\n'}}
+                frame.locator('#hapHistoryOpen').evaluate('(e)=>e.click()')
+                frame.locator('#hapHistoryDialog input[type=file]').set_input_files({'name':'previous.json','mimeType':'application/json','buffer':json.dumps(earlier).encode()})
+                panel=frame.locator('#hapAffiliationHistory')
+                panel.wait_for(state='visible')
+                assert 'TestPlayer (#100)' in panel.inner_text() and 'OTHER → OWN' in panel.inner_text(),panel.inner_text()
+                frame.locator('#hapHistoryDialog').evaluate('e=>e.close()')
+                print('PASS actual map history identifies a player changing tribe in synthetic snapshots')
             if 'function rc13Path(' in source:
                 frame.locator('#hapRC12Draw').click()
                 frame.locator('#tools').wait_for(state='visible')

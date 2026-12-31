@@ -1,5 +1,5 @@
 // Additive controls. All edits use the original in-memory history and never mutate assets.
-const newControls=['edMarkIn','edMarkOut','edDuplicate','edClipVolume','edAspect','edFit','edFPS','edRate','edClipSpeed','edResetClip','edScrub'];
+const newControls=['edMarkIn','edMarkOut','edDuplicate','edClipVolume','edAspect','edFit','edFPS','edRate','edClipSpeed','edResetClip','edScrub','edProjectSave','edProjectOpen','edProjectFile'];
 function outputSpec(){
  const h=Number(E('edSize').value), [a,b]=E('edAspect').value.split(':').map(Number);
  // In portrait, resolution means short side; landscape uses height as before.
@@ -18,7 +18,7 @@ function renderExtras(){
  E('edClipVolume').value=Math.round((c?.volume??1)*100);E('edVolumeValue').textContent=E('edClipVolume').value+'%';
  v.volume=c?.volume??1;v.defaultPlaybackRate=c?.speed??1;v.playbackRate=c?.speed??1;E('edClipSpeed').value=String(c?.speed??1);
  E('edScrub').min=c?.start??0;E('edScrub').max=c?.end??1;updateScrub();
- for(const id of newControls)E(id).disabled=working||(!c&&['edMarkIn','edMarkOut','edDuplicate','edClipVolume','edClipSpeed','edResetClip','edScrub'].includes(id));
+ for(const id of newControls)E(id).disabled=working||(!c&&['edMarkIn','edMarkOut','edDuplicate','edClipVolume','edClipSpeed','edResetClip','edScrub','edProjectSave'].includes(id));
  const spec=outputSpec();E('edOutputInfo').textContent=spec.width+' × '+spec.height+' · '+spec.fps+' fps · '+(spec.rate/1e6)+' Mbps';
 }
 function markCursor(which){

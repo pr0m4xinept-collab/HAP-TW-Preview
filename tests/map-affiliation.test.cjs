@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const ctx={};vm.runInNewContext(fs.readFileSync(__dirname+'/../src/map-affiliation.js','utf8'),ctx);
+const make=(time,date,players,raw='x',tribes=[10,20,30])=>({snapshot:{world:'ptc1.tribalwars.com.pt',time,meta:{player:date},raw:{player:raw}},data:{players,pm:new Map(players.map(p=>[p.id,p])),tm:new Map(tribes.map(id=>[id,{id}])),villages:players.flatMap(p=>[{player:p.id,x:p.id,y:p.id},{player:p.id,x:p.id+1,y:p.id+1}])}});
+const p=(id,ally,name='Player '+id)=>({id,ally,name});
+const a=make(100,50,[p(1,10),p(2,0),p(3,20),p(4,10),p(5,10),p(6,10),p(7,99)]);
+const b=make(200,150,[p(1,20,'Renamed'),p(2,20),p(3,0),p(4,10),p(6,99),p(7,10),p(8,10)],'y');
+const diff=(a,b,c,r)=>JSON.parse(JSON.stringify(ctx.hapAffiliationDiff(a,b,c,r)));
+let x=diff(a,b);
+assert.equal(x.chronology,'published');assert.deepEqual(x.counts,{joined:1,left:1,transfer:1,unconfirmed:2});assert.equal(x.rows.find(r=>r.id===1).name,'Renamed');assert.equal(x.rows.length,3);
+assert.equal(diff(a,b,{x:1,y:1},0).rows.length,1);
+assert.equal(diff(a,{...b,snapshot:{...b.snapshot,meta:{player:50}}}).chronology,'conflict');
+assert.equal(diff(a,{...b,snapshot:{...b.snapshot,meta:{player:49}}}).rows.length,0);
+assert.equal(diff(a,{...b,snapshot:{...b.snapshot,meta:{}}}).chronology,'unverified');
+assert.equal(diff(a,{...b,snapshot:{...b.snapshot,raw:a.snapshot.raw,meta:{player:50}}}).chronology,'same');
+assert.throws(()=>diff(a,{...b,snapshot:{...b.snapshot,world:'br1.tribalwars.com.br'}}),/same world/);
+console.log('PASS player identity, join/leave/transfer, unique count, local radius, incomplete data, separate publication clock, world isolation');

@@ -5,10 +5,11 @@ def upgrade(out):
         nonlocal out
         assert out.count(a)==1, a[:120]
         out=out.replace(a,b,1)
-    one('<label for="edList">', (ROOT/'src/mvr-editor-extra.html').read_text()+'<label for="edList">')
+    one('<label for="edList">', (ROOT/'src/mvr-editor-extra.html').read_text()+(ROOT/'src/mvr-project.html').read_text()+'<label for="edList">')
     one('<progress id="edProgress"',(ROOT/'src/mvr-editor-output.html').read_text()+'<progress id="edProgress"')
+    one('O projeto fica em memória até fechares a página.','Sem descarregar o projeto, a sequência fica apenas em memória até fechares a página.')
     # Insert new controls before the original render() can invoke them.
-    one("E('edExport').onclick=()=>{E('edProgress')",(ROOT/'src/mvr-editor-extra.js').read_text()+"\nE('edExport').onclick=()=>{E('edProgress')")
+    one("E('edExport').onclick=()=>{E('edProgress')",(ROOT/'src/mvr-editor-extra.js').read_text()+'\n'+(ROOT/'src/mvr-project.js').read_text()+"\nE('edExport').onclick=()=>{E('edProgress')")
     one("E(id).disabled=working;}\nfunction waitEvent", "E(id).disabled=working;renderExtras();}\nfunction waitEvent")
     one("let ac,stream,rec,player,raf,stopPromise,parts=[],bytes=0;try{const canvas=document.createElement('canvas'),h=Number(E('edSize').value);canvas.height=h;canvas.width=Math.round(h*16/9/2)*2;", "let ac,gain,stream,rec,player,raf,stopPromise,parts=[],bytes=0;try{const canvas=document.createElement('canvas'),spec=outputSpec(),h=spec.height;canvas.height=h;canvas.width=spec.width;")
     one('stream=canvas.captureStream(30);if(!E(\'edMute\').checked)',"stream=canvas.captureStream(spec.fps);if(!E('edMute').checked)")
@@ -20,4 +21,8 @@ def upgrade(out):
     one("if(gain)gain.gain.value=c.volume??1;","if(gain)gain.gain.value=c.volume??1;player.defaultPlaybackRate=c.speed??1;player.playbackRate=c.speed??1;")
     one("(done+Math.max(0,player.currentTime-c.start))/duration()","(done+Math.max(0,player.currentTime-c.start)/(c.speed??1))/duration()")
     one("done+=c.end-c.start;","done+=(c.end-c.start)/(c.speed??1);")
+    one("const asset={url,name:f.name||'Gravação MVR',duration:probe.duration};","const asset={url,name:f.name||'Gravação MVR',duration:probe.duration,file:f};")
+    one("function checkpoint(){undo.push(copy());","function checkpoint(){clearProjectLink();undo.push(copy());")
+    one("if(undo.length){redo.push(copy());","if(undo.length){clearProjectLink();redo.push(copy());")
+    one("if(redo.length){undo.push(copy());","if(redo.length){clearProjectLink();undo.push(copy());")
     return out

@@ -18,6 +18,8 @@ node tests/recovery-key.test.mjs
 node tests/map-bridge.test.cjs
 node tests/home.test.cjs
 node tests/refresh.test.cjs
+node tests/map-affiliation.test.cjs
+node tests/mvr-project.test.cjs
 node --check tampermonkey/HAP_Tactical_Suite_RC14_Private_Launcher.user.js
 python tests/backup-test.py
 python tests/restore-test.py

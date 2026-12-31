@@ -59,6 +59,32 @@ def main(executable):
         page.locator('#edRate').select_option('2000000')
         expect(page.locator('#edOutputInfo')).to_contain_text('480 × 854')
         page.locator('#edMute').check()
+        # Self-contained project: preserve actual original bytes, timeline and export settings.
+        page.locator('#edProjectSave').click()
+        expect(page.locator('#edProjectDownload')).to_be_visible(timeout=20000)
+        project=bytes(page.locator('#edProjectDownload').evaluate("async e=>[...new Uint8Array(await (await fetch(e.href)).arrayBuffer())]"))
+        assert project.startswith(b'MVRP1\n')
+        page.reload(wait_until='domcontentloaded')
+        page.locator('#edOpen').evaluate('(e)=>e.click()')
+        expect(page.locator('#edList option')).to_have_count(0)
+        page.locator('#edProjectFile').set_input_files({'name':'test.mvrproject','mimeType':'application/octet-stream','buffer':project})
+        expect(page.locator('#edList option')).to_have_count(2,timeout=20000)
+        assert page.locator('#edClipSpeed').input_value()=='2'
+        assert page.locator('#edClipVolume').input_value()=='35'
+        assert abs(float(page.locator('#edIn').input_value())-.4)<.02
+        assert page.locator('#edAspect').input_value()=='9:16'
+        assert page.locator('#edMute').is_checked()
+        # A corrupt original must NOT replace the loaded project.
+        damaged=bytearray(project);damaged[-1]^=1
+        page.locator('#edProjectFile').set_input_files({'name':'corrupt.mvrproject','mimeType':'application/octet-stream','buffer':bytes(damaged)})
+        expect(page.locator('#edStatus')).to_contain_text('Integridade',timeout=20000)
+        expect(page.locator('#edList option')).to_have_count(2)
+        assert page.locator('#edClipSpeed').input_value()=='2'
+        # Header corruption is rejected independently.
+        damaged=bytearray(project);damaged[42]^=1
+        page.locator('#edProjectFile').set_input_files({'name':'corrupt-header.mvrproject','mimeType':'application/octet-stream','buffer':bytes(damaged)})
+        expect(page.locator('#edStatus')).to_contain_text('cabeçalho',timeout=20000)
+        expect(page.locator('#edList option')).to_have_count(2)
         page.locator('#edExport').click()
         expect(page.locator('#edDownload')).to_be_visible(timeout=45000)
         assert page.locator('#edDownload').get_attribute('href').startswith('blob:')
@@ -67,6 +93,6 @@ def main(executable):
         assert not errors,errors
         browser.close()
     server.shutdown()
-    print('PASS editor timeline, duplicate, undo/redo, cursor trim, clip gain, portrait crop and actual local export dimensions')
+    print('PASS editor timeline, duplicate, undo/redo, cursor trim, clip gain, portable project recovery, corrupt file rejection, portrait crop and actual local export dimensions')
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--executable',required=True);main(a.parse_args().executable)
