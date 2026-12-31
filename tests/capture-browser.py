@@ -18,7 +18,7 @@ def main(executable):
             page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
             # Generate changing solid colour and moving bar; force canvas fallback for the composition test.
             page.add_init_script("""Object.defineProperty(window,'MediaStreamTrackProcessor',{value:undefined,configurable:true});
-            navigator.mediaDevices.getDisplayMedia=async()=>{const c=document.createElement('canvas');c.width=320;c.height=180;const x=c.getContext('2d');let n=0;const paint=()=>{x.fillStyle='#28da65';x.fillRect(0,0,320,180);x.fillStyle='#287ceb';x.fillRect(n++%250,0,12,30)};paint();const stream=c.captureStream(30);window.__captureTrack=stream.getVideoTracks()[0];setInterval(paint,34);return stream};""")
+            navigator.mediaDevices.getDisplayMedia=async()=>{const c=document.createElement('canvas');c.width=320;c.height=180;c.style.cssText='position:fixed;left:0;top:0;width:160px;height:90px;z-index:9999';document.body.append(c);const x=c.getContext('2d');let n=0;const paint=()=>{x.fillStyle='#28da65';x.fillRect(0,0,320,180);x.fillStyle='#287ceb';x.fillRect(n++%250,0,12,30)};paint();const stream=c.captureStream(30);window.__captureTrack=stream.getVideoTracks()[0];setInterval(paint,34);return stream};""")
             page.goto(origin+'/recorder.html',wait_until='domcontentloaded')
             page.locator('#viewComplete').evaluate('(e)=>e.click()')
             page.locator('#preset').evaluate("(e)=>{e.value='stability';e.dispatchEvent(new Event('change',{bubbles:true}))}")
@@ -39,9 +39,14 @@ def main(executable):
             expect(page.locator('#state')).to_have_attribute('data-state','idle',timeout=30000)
             expect(page.locator('#resultVideo')).to_be_visible(timeout=30000)
             # Decode the captured file and inspect a real image, not merely a Blob size.
-            data=page.locator('#resultVideo').evaluate("""async v=>{if(v.readyState<2)await new Promise((ok,no)=>{v.addEventListener('loadeddata',ok,{once:true});v.addEventListener('error',no,{once:true});setTimeout(()=>no(Error('decode timeout')),8000)});const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d');x.drawImage(v,0,0);return {size:[v.videoWidth,v.videoHeight],pixel:[...x.getImageData(c.width/2,c.height/2,1,1).data]}}""")
+            data=page.locator('#resultVideo').evaluate("""async original=>{
+                const v=document.createElement('video');v.muted=true;v.playsInline=true;v.src=original.currentSrc||original.src;
+                v.style.cssText='position:fixed;left:2px;top:2px;width:160px;height:90px;z-index:9999';document.body.append(v);
+                try{await v.play();const pixels=[];const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d');
+                for(let i=0;i<5;i++){await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('video frame timeout')),8000);if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>{clearTimeout(t);ok()});else setTimeout(()=>{clearTimeout(t);ok()},100)});x.drawImage(v,0,0);pixels.push([...x.getImageData(c.width/2,c.height/2,1,1).data]);}
+                return {size:[v.videoWidth,v.videoHeight],pixels};}finally{v.pause();v.remove();}}""")
             assert data['size']==[320,180],(mode,data)
-            assert data['pixel'][1]>130 and data['pixel'][1]>data['pixel'][0]+50,(mode,data)
+            assert all(p[1]>130 and p[1]>p[0]+50 and p[3]==255 for p in data['pixels']),(mode,data)
             assert not errors,errors
             print('PASS synthetic real recording + frame decoding:',mode,data,flush=True)
             ctx.close()
