@@ -65,3 +65,5 @@
 - Unified FIX3: map outer window bar and controls in parent document, diplomacy group labels/chips and overview hint inside iframe. Check actual palette backgrounds and contrast on populated groups, not canvas; preserve relationship stripes, map data, drawings and recorder.
 
 - FIX3 validation retry: dark-theme group background transition removed (drag target shadow retained); drag handle contrast now included. First candidate not promoted because one browser run caught intermediate group background.
+
+- Browser fixture seeded with two selected synthetic tribes so the non-own tribe drag grip is actually present; the own tribe intentionally has no grip.
