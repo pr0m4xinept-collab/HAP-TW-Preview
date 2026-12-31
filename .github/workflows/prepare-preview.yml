@@ -60,7 +60,7 @@ jobs:
           path: verified
       - name: Create a distinct release branch from published RC14 MVR
         env:
-          RELEASE_BRANCH: preview/A113-RC14-MVR-Unified-FIX3
+          RELEASE_BRANCH: preview/A113-RC14-MVR-Unified-FIX3-validated
         shell: bash
         run: |
           set -euo pipefail

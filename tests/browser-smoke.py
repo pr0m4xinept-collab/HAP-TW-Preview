@@ -85,7 +85,7 @@ def run(path, executable, private=False):
                     checks=[(frame,sel,False) for sel in ['.hm-a88mainlabel','.hm-a82nav button','.hm-a88quick button']]
                     if theme!='tw-classic':
                         checks += [(page,sel,True) for sel in ['#hapMapWindowBar #hap73Move','#hapMapWindowBar button']]
-                        checks += [(frame,sel,True) for sel in ['.hm-a93group strong','.hm-a88shortcut button','.hm-a88overviewhint','.hm-a93group .hm-a88tribe span']]
+                        checks += [(frame,sel,True) for sel in ['.hm-a93group strong','.hm-a88shortcut button','.hm-a88overviewhint','.hm-a93group .hm-a88tribe span','.hm-a93group .hm-hap-draggrip']]
                         # Verify intended surface colors as well as readable foregrounds.
                         for scope,sel in [(page,'#hapMapWindowBar'),(frame,'.hm-a93group'),(frame,'.hm-a88overviewhint')]:
                             elements=scope.locator(sel)

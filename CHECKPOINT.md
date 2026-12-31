@@ -63,3 +63,5 @@
 - Unified FIX2: contextual navigation, original Credits still emblem, visible common footer/Credits links, map chrome palette and contrast regression tests for 13 themes. No map data, recorder capture or storage changes.
 
 - Unified FIX3: map outer window bar and controls in parent document, diplomacy group labels/chips and overview hint inside iframe. Check actual palette backgrounds and contrast on populated groups, not canvas; preserve relationship stripes, map data, drawings and recorder.
+
+- FIX3 validation retry: dark-theme group background transition removed (drag target shadow retained); drag handle contrast now included. First candidate not promoted because one browser run caught intermediate group background.
