@@ -60,3 +60,12 @@ html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel .hm-a93gr
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel .hm-a93group .hm-hap-draggrip{
  color:var(--hap-text)!important
 }
+
+/* FIX4: shared controls and readable, native map chrome; retain the map
+   geometry, coloured swatches and all SVG/canvas annotations. */
+html[data-hap-theme] #hap-map-panel :is(input,textarea)::placeholder{color:var(--hap-muted)!important;opacity:1}
+html[data-hap-theme] #hap-map-panel :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--hap-accent)}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(details,.hm-a85group,.hm-a93group,.hm-a32tools details,.hm-v107dialog details,.hm-a71editor .hm-toolbar){border-color:var(--hap-line)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(details>summary,.hm-a85group>summary){background:var(--hap-raised)!important;color:var(--hap-text)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #hap-map-panel :is(th,thead td){background:var(--hap-raised)!important;color:var(--hap-text)!important}
+html[data-hap-theme] #hap-map-panel :is(button,input,select,textarea):not([type=color]):not(:disabled){border-color:color-mix(in srgb,var(--hap-muted) 45%,var(--hap-line))}

@@ -49,7 +49,7 @@ def appearance_assets():
     emblem=credit_assets['hap']['still']
     assert emblem.startswith('data:image/webp;base64,')
     map_css=(root/'src/map-appearance.css').read_text()
-    code='window.HAP_APPEARANCE_PALETTES='+js(palettes)+';\nwindow.HAP_CREDIT_EMBLEM='+js(emblem)+';\nwindow.HAP_MAP_APPEARANCE='+js(map_css)+';\n'+(root/'src/shared-appearance.js').read_text()
+    code=(root/'src/readability.js').read_text()+'\n'+'window.HAP_APPEARANCE_PALETTES='+js(palettes)+';\nwindow.HAP_CREDIT_EMBLEM='+js(emblem)+';\nwindow.HAP_MAP_APPEARANCE='+js(map_css)+';\n'+(root/'src/shared-appearance.js').read_text()
     return css,wallpaper_css,wallpaper,code
 def integrate_appearance(out,recorder=False):
     css,wallpaper_css,wallpaper,code=appearance_assets()
@@ -62,7 +62,7 @@ def integrate_appearance(out,recorder=False):
         report,n=json.JSONDecoder().raw_decode(out[pos:])
         report_css=(root/'src/report-appearance.css').read_text()
         palette=json.loads((root/'modules/mvr/appearance.json').read_text())
-        report_js="""(()=>{const palettes=PALETTES,keys=['bg','panel','line','well','text','muted','accent','raised'];window.addEventListener('message',e=>{if(e.source!==window.parent||e.data?.type!=='hap-ui-appearance'||!Object.hasOwn(palettes,e.data.theme))return;const r=document.documentElement,p=palettes[e.data.theme];r.dataset.hapTheme=e.data.theme;keys.forEach((v,i)=>r.style.setProperty('--hap-'+v,p[i+1]));});})();""".replace('PALETTES',js(palette))
+        report_js=(root/'src/readability.js').read_text()+'\nwindow.HAPInstallReadability(document);\n'+"""(()=>{const palettes=PALETTES,keys=['bg','panel','line','well','text','muted','accent','raised'];window.addEventListener('message',e=>{if(e.source!==window.parent||e.data?.type!=='hap-ui-appearance'||!Object.hasOwn(palettes,e.data.theme))return;const r=document.documentElement,p=palettes[e.data.theme];r.dataset.hapTheme=e.data.theme;keys.forEach((v,i)=>r.style.setProperty('--hap-'+v,p[i+1]));});})();""".replace('PALETTES',js(palette))
         end=report.rfind('</body>')
         assert end>=0 and report[end:].startswith('</body></html>')
         report=report[:end]+'<style>'+report_css+'</style><script>'+report_js+'</script>'+report[end:]

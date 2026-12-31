@@ -101,3 +101,45 @@ html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapper>#hapMapFrame
 html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapper>#hap73Grip{
  background:var(--hap-well)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important
 }
+
+/* FIX4: complete UI palettes, not just outer shells. Semantic colours remain
+   separate from the theme, and media/map drawing surfaces are not targeted. */
+html[data-hap-theme]{--hap-warn:#ffd18c;--hap-danger:#ffaaa6;--hap-good:#a8efbb;--hap-control-border:color-mix(in srgb,var(--hap-muted) 50%,var(--hap-line))}
+html[data-hap-theme="tw-classic"]{--hap-warn:#805012;--hap-danger:#a12720;--hap-good:#30612c;--hap-control-border:#9b8150}
+html[data-hap-theme] :is(button,input,select,textarea,a,summary):focus-visible{outline:2px solid var(--hap-accent);outline-offset:3px}
+html[data-hap-theme] :is(input,textarea)::placeholder{color:var(--hap-muted)!important;opacity:1}
+html[data-hap-theme] :is(input[type=checkbox],input[type=radio],input[type=range],progress){accent-color:var(--hap-accent)}
+html[data-hap-theme] :is(input,select,textarea,button):not([type=color]):not(:disabled){border-color:var(--hap-control-border)}
+html[data-hap-theme] select option{background:var(--hap-well);color:var(--hap-text)}
+html[data-hap-theme] :is(button,summary,label,input,select,textarea){line-height:1.35}
+html[data-hap-theme] :is(.muted,.hint,.help,.small,.pf-muted,.hap-shell-module){line-height:1.5}
+html[data-hap-theme] button:disabled{opacity:.68}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(
+ #paSummary,#paMetrics span,#vlPartialLabel,#wpStatus[data-error=true],
+ #recruit .rp-toolbar,#recruit .rp-controls,#recruit .rp-card,#recruit .rp-building,#recruit .rp-compare>div,
+ #models .qp-card,#models .qp-extra,.qp-metric,.qp-fold,.qp-confirm,.qp-identity-row,
+ #models .q12-panel,#models .q12-next,#models .q12-step,#models .q12-step-symbol,#models .q12-form,#models .q13-manage,
+ #growth .e14-metric,#growth .e14-mine,#growth .e14-note,#growth .e14-step,
+ .h20-choices label,.h21-start,.h21-steps article,.h21-task,.h21-fold,.h21-faq details,
+ #travel .tr15-extra,#travel .tr15-result,#hapHelp .h19-fold,
+ #hapCredits .hap-credits-inner,.hap-credits-inner,details>summary
+ ){background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(#recruit .rp-card-head,#travel .tr15-head,#hapHelp .h19-intro){background:var(--hap-raised)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(#models .q12-done,#qpNextActions li:first-child,.travel-selected,.h20-choices label:has(input:checked)){background:color-mix(in srgb,var(--hap-good) 14%,var(--hap-panel))!important;color:var(--hap-good)!important;border-color:var(--hap-good)!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(#models .q12-current,.qp-warning,#wpStatus[data-error=true]){background:color-mix(in srgb,var(--hap-warn) 12%,var(--hap-panel))!important;color:var(--hap-warn)!important;border-color:var(--hap-warn)!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(#recruit .rp-bar,#units .ua-track){background:var(--hap-raised)!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(#ops #opAdvanced summary,.hap-credits summary,#brows .handle){color:var(--hap-text)!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(th,thead th){background:var(--hap-raised)!important;background-image:none!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapNav nav button:not([aria-selected=true]):not([aria-pressed=true]):hover{background:var(--hap-raised)!important}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) :is(details[open]>summary,details>summary:hover){background:var(--hap-raised)!important}
+html.hap-layout-mvr[data-hap-theme]{--amber:var(--hap-warn);--red:var(--hap-danger);--green:var(--hap-good)}
+html.hap-layout-mvr[data-hap-theme] :is(.previewbar,.layout-editor,.perf-info,.creator-panel,.backup-settings,.status,.settings-tabs,.recording-plan,.shortcut-strip,.quality-info,.archive-export-panel,.result-check,.ready-summary,.source-tip,.backup-status,.pill,#conversionPanel .export-description,#mvrEditor){background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}
+html.hap-layout-mvr[data-hap-theme] :is(button:not(.danger):not(.primary):not(.record-button):not(#download),select,input:not([type=color]):not([type=range]):not([type=checkbox]):not([type=radio]),textarea,#mvrEditor input,#mvrEditor select,#outputExtension,.shortcut-strip kbd){background:var(--hap-well)!important;color:var(--hap-text)!important;border-color:var(--hap-control-border)!important}
+html.hap-layout-mvr[data-hap-theme] :is(button.primary,#download,.settings-tabs button[aria-selected=true],.mvr-view-switch button[aria-pressed=true]){background:var(--hap-accent)!important;color:var(--hap-on-accent)!important;border-color:var(--hap-accent)!important}
+html.hap-layout-mvr[data-hap-theme] button:not(.primary):not(.record-button):not(.danger):not(#download):not(:disabled):hover{background:var(--hap-raised)!important}
+html.hap-layout-mvr[data-hap-theme] :is(.source-tip,.status,.backup-status,.result-check,.ready-summary)[data-type=warn]{color:var(--hap-warn)!important;border-color:var(--hap-warn)!important}
+html.hap-layout-mvr[data-hap-theme] :is(.source-tip,.status,.backup-status,.result-check,.ready-summary)[data-type=error]{color:var(--hap-danger)!important;border-color:var(--hap-danger)!important}
+html.hap-layout-mvr[data-hap-theme] :is(.result-check,.backup-status)[data-type=ok]{color:var(--hap-good)!important;border-color:var(--hap-good)!important}
+html.hap-layout-mvr[data-hap-theme] .preview .placeholder{color:#bdc9d7!important}
+html.hap-layout-mvr[data-hap-theme] .preview .placeholder strong{color:#f0f3f8!important}
+html.hap-layout-mvr[data-hap-theme] :is(.record-button,.danger){color:#fff!important;background:#963b42!important;border-color:#c66a72!important}

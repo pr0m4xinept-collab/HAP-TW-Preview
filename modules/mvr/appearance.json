@@ -1,15 +1,145 @@
 {
-  "tw-classic": ["Tribal Wars Clássico","#e6d9bb","#fff9eb","#b49b6a","#fffaf0","#3b2b18","#736143","#805a2c","#ead8ae"],
-  "obsidian": ["Obsidian Studio","#0b1017","#151e29","#354351","#0b121c","#f0f3f8","#aab8c9","#8ce5cd","#23323f"],
-  "classic": ["Clássico MVR","#11161d","#1a222d","#303d4b","#111821","#f0f3f8","#b7c1ce","#65d5ba","#263442"],
-  "midnight": ["Midnight Blue","#080e20","#15223c","#40577d","#0c1529","#f0f3f8","#b7c1ce","#8ebdff","#243956"],
-  "aurora": ["Aurora Emerald","#081a19","#14312e","#38665d","#0b211e","#f0f3f8","#b7c1ce","#83e7bc","#254a43"],
-  "amethyst": ["Amethyst","#160e23","#2b203e","#65517f","#1b1229","#f0f3f8","#b7c1ce","#d4b8ff","#403052"],
-  "copper": ["Copper Bronze","#1b1411","#332720","#735747","#211914","#f0f3f8","#b7c1ce","#f2c08c","#49372c"],
-  "graphite": ["Graphite","#101113","#24262a","#50545a","#17191c","#f0f3f8","#b7c1ce","#d7dde4","#303238"],
-  "living-prism": ["Prism Flow","#0b1017","#151e29","#354351","#0b121c","#f0f3f8","#aab8c9","#8ce5cd","#253e49"],
-  "living-aurora": ["Aurora Signature","#081a19","#14312e","#38665d","#0b211e","#f0f3f8","#b7c1ce","#83e7bc","#254a43"],
-  "living-orbit": ["Vanguard Orbit","#080e20","#15223c","#40577d","#0c1529","#f0f3f8","#b7c1ce","#8ebdff","#243956"],
-  "living-carbon": ["Carbon Reflection","#101113","#24262a","#50545a","#17191c","#f0f3f8","#b7c1ce","#d7dde4","#303238"],
-  "living-chromatic": ["Chromatic Obelisk","#070f19","#142333","#4e6d83","#0b1521","#f2f7ff","#b3c5d6","#8fe8ff","#24445a"]
+  "tw-classic": [
+    "Tribal Wars Clássico",
+    "#e6d9bb",
+    "#fff9eb",
+    "#b49b6a",
+    "#fffaf0",
+    "#3b2b18",
+    "#614e34",
+    "#805a2c",
+    "#ead8ae"
+  ],
+  "obsidian": [
+    "Obsidian Studio",
+    "#0b1017",
+    "#151e29",
+    "#354351",
+    "#0b121c",
+    "#f0f3f8",
+    "#aab8c9",
+    "#8ce5cd",
+    "#23323f"
+  ],
+  "classic": [
+    "Clássico MVR",
+    "#11161d",
+    "#1a222d",
+    "#303d4b",
+    "#111821",
+    "#f0f3f8",
+    "#b7c1ce",
+    "#65d5ba",
+    "#263442"
+  ],
+  "midnight": [
+    "Midnight Blue",
+    "#080e20",
+    "#15223c",
+    "#40577d",
+    "#0c1529",
+    "#f0f3f8",
+    "#b7c1ce",
+    "#8ebdff",
+    "#243956"
+  ],
+  "aurora": [
+    "Aurora Emerald",
+    "#081a19",
+    "#14312e",
+    "#38665d",
+    "#0b211e",
+    "#f0f3f8",
+    "#b7c1ce",
+    "#83e7bc",
+    "#254a43"
+  ],
+  "amethyst": [
+    "Amethyst",
+    "#160e23",
+    "#2b203e",
+    "#65517f",
+    "#1b1229",
+    "#f0f3f8",
+    "#b7c1ce",
+    "#d4b8ff",
+    "#403052"
+  ],
+  "copper": [
+    "Copper Bronze",
+    "#1b1411",
+    "#332720",
+    "#735747",
+    "#211914",
+    "#f0f3f8",
+    "#b7c1ce",
+    "#f2c08c",
+    "#49372c"
+  ],
+  "graphite": [
+    "Graphite",
+    "#101113",
+    "#24262a",
+    "#50545a",
+    "#17191c",
+    "#f0f3f8",
+    "#b7c1ce",
+    "#d7dde4",
+    "#303238"
+  ],
+  "living-prism": [
+    "Prism Flow",
+    "#0b1017",
+    "#151e29",
+    "#354351",
+    "#0b121c",
+    "#f0f3f8",
+    "#aab8c9",
+    "#8ce5cd",
+    "#253e49"
+  ],
+  "living-aurora": [
+    "Aurora Signature",
+    "#081a19",
+    "#14312e",
+    "#38665d",
+    "#0b211e",
+    "#f0f3f8",
+    "#b7c1ce",
+    "#83e7bc",
+    "#254a43"
+  ],
+  "living-orbit": [
+    "Vanguard Orbit",
+    "#080e20",
+    "#15223c",
+    "#40577d",
+    "#0c1529",
+    "#f0f3f8",
+    "#b7c1ce",
+    "#8ebdff",
+    "#243956"
+  ],
+  "living-carbon": [
+    "Carbon Reflection",
+    "#101113",
+    "#24262a",
+    "#50545a",
+    "#17191c",
+    "#f0f3f8",
+    "#b7c1ce",
+    "#d7dde4",
+    "#303238"
+  ],
+  "living-chromatic": [
+    "Chromatic Obelisk",
+    "#070f19",
+    "#142333",
+    "#4e6d83",
+    "#0b1521",
+    "#f2f7ff",
+    "#b3c5d6",
+    "#8fe8ff",
+    "#24445a"
+  ]
 }

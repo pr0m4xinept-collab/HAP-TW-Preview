@@ -17,7 +17,7 @@ const shell=node('div','hap-suite-shell','hap-suite-shell');shell.setAttribute('
 const brand=node('div',null,'hap-shell-brand'),mono=node('img',null,'hap-shell-monogram'),words=node('div');
 mono.src=window.HAP_CREDIT_EMBLEM;mono.alt='Hunters Anti Pest';mono.width=76;mono.height=50;words.append(node('h1',null,'hap-shell-name','TW HAP Tactical Suite'),translated(node('p',null,'hap-shell-module'),isMvr?'MVR · Master Vanguard Recorder':'Centro de comando',isMvr?'MVR · Master Vanguard Recorder':'Command center'));
 brand.append(mono,words);const nav=node('div',null,'hap-shell-actions');
-const suiteUrl=new URL(base);suiteUrl.searchParams.set('v','RC14-Unified-FIX3');
+const suiteUrl=new URL(base);suiteUrl.searchParams.set('v','RC14-Unified-FIX4');
 const settings=new URL(suiteUrl);settings.hash='hap-appearance';
 const creditsUrl=new URL(suiteUrl);creditsUrl.hash='hap-credits';
 const suiteLink=link('hapShellSuite','Tactical Suite','Tactical Suite',suiteUrl,false);
@@ -75,7 +75,7 @@ function syncReport(){const frame=document.getElementById('hapReportFrame');if(!
 function syncMap(){
  const frame=document.getElementById('hapMapFrame');if(!frame)return;
  if(frame!==mapFrame){mapFrame=frame;frame.addEventListener('load',syncMap);}
- try{const d=frame.contentDocument;if(!d?.head)return;setTheme(d);if(!d.getElementById('hap-map-theme-layer')){const st=d.createElement('style');st.id='hap-map-theme-layer';st.textContent=mapStyle;d.head.append(st);}}catch{}
+ try{const d=frame.contentDocument;if(!d?.head)return;setTheme(d);if(!d.getElementById('hap-map-theme-layer')){const st=d.createElement('style');st.id='hap-map-theme-layer';st.textContent=mapStyle;d.head.append(st);}window.HAPInstallReadability(d);}catch{}
 }
 function motionState(){
  root.dataset.hapMotion=state.motion&&!reduced.matches?'on':'off';
@@ -116,5 +116,5 @@ if(!isMvr){
 }
 window.addEventListener('storage',e=>{if(e.key===key){read();apply();}else if(isMvr&&e.key==='hap.mvr.i18n.v1:'+location.pathname)updateLabels();});
 window.addEventListener('focus',()=>{read();apply();});document.addEventListener('visibilitychange',motionState);reduced.addEventListener?.('change',motionState);
-new MutationObserver(updateLabels).observe(root,{attributes:true,attributeFilter:['lang']});apply();
+new MutationObserver(updateLabels).observe(root,{attributes:true,attributeFilter:['lang']});apply();window.HAPInstallReadability(document);
 })();

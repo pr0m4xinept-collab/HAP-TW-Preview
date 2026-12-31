@@ -7,3 +7,10 @@ html[data-hap-theme]:not([data-hap-theme="tw-classic"]) th{background:var(--hap-
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.muted,.metric small,.foot,.mast .brand){color:var(--hap-muted)}
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .lossnum{color:#ff9f9e}
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .survnum{color:#9de8b0}
+
+html[data-hap-theme] :is(input,textarea)::placeholder{color:var(--hap-muted)!important;opacity:1}
+html[data-hap-theme] :is(button,select,input,textarea,a,summary):focus-visible{outline:2px solid var(--hap-accent);outline-offset:2px}
+html[data-hap-theme] select option{background:var(--hap-well);color:var(--hap-text)}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.panel,.report,.metric,.reportsection,.buff,.warning,.mast,.sectionhead,.outcome:not(.win):not(.loss),details>summary){background:var(--hap-panel)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(button,input:not([type=color]),textarea,select){background:var(--hap-well)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) button.primary{background:var(--hap-accent)!important;color:#101820!important}

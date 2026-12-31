@@ -67,3 +67,5 @@
 - FIX3 validation retry: dark-theme group background transition removed (drag target shadow retained); drag handle contrast now included. First candidate not promoted because one browser run caught intermediate group background.
 
 - Browser fixture seeded with two selected synthetic tribes so the non-own tribe drag grip is actually present; the own tribe intentionally has no grip.
+
+- Unified FIX4 scope: all 13 theme palettes, missing legacy surfaces in calculators, planning, settings, help, credits, map, report and MVR; focus and control contrast. Scoped text-only contrast fallback for dynamic UI, no source RC13/MVR or data changes. Preserve FIX3 before promotion; run browser and full regressions in CI, including actual visible text across views and all theme choices. No physical capture or game-account testing.
