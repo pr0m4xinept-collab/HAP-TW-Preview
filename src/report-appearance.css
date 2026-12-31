@@ -33,3 +33,8 @@ html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(.mast h1,.mast .bran
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .sectionhead{text-shadow:none!important}
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .progress{background:var(--hap-raised)!important}
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) .warning{background:var(--hap-well)!important;color:#ffd18c!important;border-color:#ffd18c!important}
+/* Explicit active-step specificity: the generic surface selector includes #review. */
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(#flowStep1,#flowStep2,#flowStep3)[aria-current=step],
+html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(#flowStep1,#flowStep2,#flowStep3)[aria-current=step] b{
+ background:var(--hap-accent)!important;color:#101820!important;border-color:var(--hap-accent)!important
+}
