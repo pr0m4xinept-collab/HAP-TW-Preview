@@ -1,0 +1,53 @@
+/* Mobile shell: preserve native form semantics and full data tables, with local scroll areas. */
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ html.hap-layout-suite,html.hap-layout-mvr{max-width:100%;overflow-x:clip}
+ .hap-suite-shell{padding:10px 12px;gap:8px;align-items:flex-start}
+ .hap-shell-brand{max-width:100%;flex:1 1 200px;gap:8px}
+ .hap-shell-name{font-size:clamp(16px,4.7vw,22px)!important;overflow-wrap:anywhere}
+ .hap-shell-credit{border-left:0;padding:0;white-space:normal;max-width:100%}
+ .hap-shell-actions{flex:1 1 100%;gap:6px}
+ .hap-shell-actions a{min-height:44px;flex:1 1 120px;padding:8px;box-sizing:border-box}
+ .hap-shared-footer{overflow-wrap:anywhere}
+ html.hap-layout-suite body>main,html.hap-layout-mvr body>main{width:100%;max-width:100%;box-sizing:border-box;min-width:0;padding-inline:8px}
+ html.hap-layout-suite body>main :is(section,.box,details,dialog),html.hap-layout-mvr :is(.panel,.layout,.settings-content,.field,.row,.controls,.backup-settings,.creator-panel,.recording-plan){min-width:0;max-width:100%;box-sizing:border-box}
+ html.hap-layout-suite body>main :is(input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea),html.hap-layout-mvr :is(input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea){min-width:0;max-width:100%;font-size:16px!important;box-sizing:border-box}
+ html.hap-layout-suite body>main :is(button,summary),html.hap-layout-mvr :is(button,summary){min-height:40px;white-space:normal;overflow-wrap:anywhere}
+ html.hap-layout-suite #hapNav :is(button,a){min-height:44px}
+ html.hap-layout-suite body>main table{display:block;min-width:0!important;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+ html.hap-layout-suite body>main :is(th,td){overflow-wrap:normal}
+ html.hap-layout-suite body>main :is(dialog,iframe){max-width:100%;box-sizing:border-box}
+ html.hap-layout-suite body>main :is(.line,.row,.qp-form,.wp-fields,.pa-controls,.pf-toolbar){flex-wrap:wrap;min-width:0}
+ html.hap-layout-suite :is(.qp-card,.q12-panel,.e14-card,.rp-card,.tr15-box,.h20-credit-grid>article,.h19-grid>div){min-width:0;overflow-wrap:anywhere}
+ html.hap-layout-suite #hapMapper>#hapMapWindowBar button{min-height:36px}
+ html.hap-layout-mvr :is(.layout,.share){grid-template-columns:minmax(0,1fr)!important}
+ html.hap-layout-mvr .main-controls,html.hap-layout-mvr .main-controls:has(#release:not(:disabled)){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html.hap-layout-mvr .main-controls button{min-height:48px!important;max-width:100%;padding:8px 5px}
+ html.hap-layout-mvr .main-controls #release{grid-column:1/-1}
+ html.hap-layout-mvr .settings-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html.hap-layout-mvr .mvr-essentials{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html.hap-layout-mvr .mvr-essentials button{min-width:0;min-height:44px}
+ html.hap-layout-mvr .controls button{min-width:0;max-width:100%}
+ html.hap-layout-mvr :is(.hint,.status,.plan-row,.ready-summary,.backup-status,.fileinfo,.archive-list){overflow-wrap:anywhere}
+ html.hap-layout-mvr .shortcut-strip{display:none!important}
+ html.hap-layout-mvr dialog{box-sizing:border-box;max-width:calc(100vw - 12px);max-height:calc(100dvh - 12px);overflow:auto;overscroll-behavior:contain}
+ html.hap-layout-mvr #mvrEditor{width:calc(100vw - 12px)!important;padding:12px!important;margin:auto;max-height:calc(100dvh - 12px)!important}
+ html.hap-layout-mvr #mvrEditor .edrow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;min-width:0}
+ html.hap-layout-mvr #mvrEditor .edrow>label{display:flex;flex-direction:column;flex:1 1 135px;min-width:0;gap:4px;max-width:100%}
+ html.hap-layout-mvr #mvrEditor .edrow>label:has(input[type=checkbox]){flex-direction:row;align-items:center}
+ html.hap-layout-mvr #mvrEditor .edrow>button{flex:1 1 124px;min-width:0;min-height:44px;max-width:100%}
+ html.hap-layout-mvr #mvrEditor .edrow>small{flex:1 1 100%;overflow-wrap:anywhere}
+ html.hap-layout-mvr #mvrEditor :is(select,input:not([type=checkbox])){width:100%!important;max-width:100%;min-width:0;min-height:40px!important}
+ html.hap-layout-mvr #mvrEditor #edList{height:auto;min-height:112px!important}
+ html.hap-layout-mvr #mvrEditor #edTimeline{max-width:100%;overflow-x:auto;touch-action:pan-x}
+ html.hap-layout-mvr #mvrEditor #edTimeline button{flex-shrink:0;min-height:44px}
+ html.hap-layout-mvr #mvrEditor video{max-height:32dvh;object-fit:contain}
+ html.hap-layout-mvr #mvrEditor :is(#edDownload,#edProjectDownload){min-height:44px;padding:10px;overflow-wrap:anywhere}
+ html.hap-layout-mvr #mvrEditor #edOutputInfo{flex:1 1 100%}
+}
+#mvrMobileSupport{padding:12px;margin:12px 0;border:1px solid var(--hap-line,#53627d);border-radius:8px;background:var(--hap-panel,#151b27);color:var(--hap-text,#edf2ff)}
+#mvrMobileSupport[hidden],#mvrMobileSupport [hidden],#edMobileTools[hidden],#edCapability [hidden]{display:none!important}
+#mvrMobileSupport h2{margin:0 0 7px;font-size:16px}
+#mvrMobileSupport p,#edCapability p{margin:7px 0;line-height:1.45}
+#mvrMobileSupport .controls{display:flex;flex-wrap:wrap;gap:8px}
+#mvrMobileSupport .controls button{flex:1 1 150px;min-height:44px}
+#edMobileTools button{min-height:44px}

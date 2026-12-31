@@ -136,5 +136,22 @@
   "Preparar cópia do projeto": "Prepare project backup",
   "Descarregar projeto": "Download project",
   "Abrir projeto guardado": "Open saved project",
-  "O projeto inclui os vídeos originais e a sequência. Guarda-o em privado; limite de 512 MB.": "The project includes original videos and the sequence. Keep it private; 512 MB limit."
+  "O projeto inclui os vídeos originais e a sequência. Guarda-o em privado; limite de 512 MB.": "The project includes original videos and the sequence. Keep it private; 512 MB limit.",
+  "Compatibilidade de gravação": "Recording compatibility",
+  "A captura do ecrã é disponibilizada pelo navegador. A gravação ainda depende da permissão e da fonte escolhida.": "Screen capture is exposed by this browser. Recording still depends on permission and the selected source.",
+  "A captura direta do ecrã não está disponível neste navegador.": "Direct screen capture is not available in this browser.",
+  "No telemóvel, abre o gravador de ecrã do próprio sistema, termina a gravação e importa o vídeo para o editor MVR. Não é necessário enviar o vídeo para um servidor.": "On your phone, use the system screen recorder, finish the recording, and import the video into the MVR editor. No server upload is needed.",
+  "A gravação pelo microfone também não está disponível neste navegador.": "Microphone recording is also unavailable in this browser.",
+  "Mantém a página visível durante a gravação ou exportação; o sistema pode suspender o navegador em segundo plano. Para vídeos longos, guarda cópias regularmente.": "Keep the page visible during recording or export; the system may suspend the browser in the background. Save copies regularly for long videos.",
+  "Abrir editor / importar vídeo": "Open editor / import video",
+  "Preparar gravação de voz": "Prepare voice recording",
+  "A seleção direta de pastas não é suportada; usa a cópia local e descarrega os ficheiros.": "Direct folder access is unsupported; use the local backup and download files.",
+  "O painel flutuante não é suportado neste navegador.": "This browser does not support the floating panel.",
+  "O navegador não disponibiliza exportação de vídeo. Podes abrir, editar e guardar o projeto para exportar noutro dispositivo.": "Video export is unavailable in this browser. Open, edit and save the project to export on another device.",
+  "A exportação com som não está disponível. Ativa Sem áudio ou usa outro navegador.": "Audio export is unavailable. Select Mute or use another browser.",
+  "Exportação leve · 480p / 24 FPS": "Lightweight export · 480p / 24 FPS",
+  "Usar proporção do vídeo": "Use source aspect ratio",
+  "Para exportar em alta resolução, confirma que há memória suficiente. Mantém o editor visível até terminar.": "For high-resolution export, verify that enough memory is available. Keep the editor visible until it finishes.",
+  "A fonte selecionada não é suportada neste navegador.": "The selected source is not supported in this browser.",
+  "Exportação interrompida porque o navegador ficou em segundo plano. O projeto foi mantido.": "Export interrupted because the browser moved into the background. The project was preserved."
 }

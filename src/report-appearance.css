@@ -42,3 +42,9 @@ html[data-hap-theme]:not([data-hap-theme="tw-classic"]) :is(#flowStep1,#flowStep
 /* Keep review controls separate from the step selector to avoid ID specificity leakage. */
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) #review .mapgrid label{background:var(--hap-raised)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important}
 html[data-hap-theme]:not([data-hap-theme="tw-classic"]) body .flow-steps>span:is(#flowStep1,#flowStep2,#flowStep3)[aria-current=step]{background:var(--hap-accent)!important;color:#101820!important;border-color:var(--hap-accent)!important}
+@media(max-width:700px){
+ main,.panel,.report,.reportsection,.sectionbody,.flow-fold,.scroll{min-width:0;max-width:100%;box-sizing:border-box}
+ :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important;min-width:0;max-width:100%;box-sizing:border-box}
+ :is(button,summary){min-height:40px;white-space:normal;overflow-wrap:anywhere}
+ .scroll{overflow-x:auto;overscroll-behavior-x:contain}
+}

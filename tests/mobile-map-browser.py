@@ -44,8 +44,10 @@ with sync_playwright() as pw:
     assert frame.locator('#hap88Quick').is_visible()
     frame.locator('#hapMobileControls').tap()
     assert not frame.locator('#hap88Quick').is_visible()
+    frame.locator('#hapMobileControls').tap()
     frame.locator('#hap88Layout').select_option('float');assert frame.locator('#hap88Layout').input_value()=='float'
     frame.locator('#hap88Layout').select_option('single')
+    frame.locator('#hapMobileControls').tap()
     box=check(390,844,340)
     def camera():
         return page.evaluate("(k)=>{document.querySelector('#hapMapFrame').contentWindow.HAP_MAP_STARTUP.saveView();return JSON.parse(localStorage.getItem(k))}",prefix+':camera-v1')
@@ -55,6 +57,19 @@ with sync_playwright() as pw:
     def touch(kind,points):
         cdp.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[{'x':a,'y':b,'id':i} for i,a,b in points]})
         page.wait_for_timeout(100)
+    # A long press at the known reference village opens its contextual menu.
+    frame.locator('#hapMobileHome').tap()
+    page.wait_for_timeout(350)
+    box=canvas.bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2
+    touch('touchStart',[(1,x,y)])
+    page.wait_for_timeout(650)
+    touch('touchEnd',[])
+    assert frame.locator('.hm-a31menu').is_visible()
+    assert 'TestVillage' in frame.locator('.hm-a31menu').inner_text()
+    frame.locator('.hm-a31menu button').first.tap()
+    frame.locator('.hm-a31selection button').last.tap()
+    box=canvas.bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2
+    before=camera()
     touch('touchStart',[(1,x-40,y),(2,x+40,y)])
     touch('touchMove',[(1,x-80,y),(2,x+80,y)])
     touch('touchEnd',[])
@@ -68,6 +83,14 @@ with sync_playwright() as pw:
     assert page.evaluate('(seed)=>Object.entries(seed).every(([k,v])=>localStorage.getItem(k)===v)',desktop),'desktop layout overwritten'
     page.set_viewport_size({'width':360,'height':640});check(360,640,240)
     page.set_viewport_size({'width':844,'height':390});check(844,390,145)
+    # Primary actions and drawers are accessible without scrolling the whole page.
+    frame.locator('#hapMobileTribes').tap()
+    assert frame.locator('.hm-a82left').is_visible()
+    frame.locator('.hm-a82left .hm-a82drawerhead button').tap()
+    frame.locator('#hapMobileDraw').tap()
+    assert frame.locator('#tools').is_visible()
+    # Close drawing without mutating saved plans.
+    frame.locator('#hapMobileDraw').tap()
     print('PASS mobile map: portrait 390x844 and 360x640, landscape 844x390; touch pinch/pan; minimap selection, compact tools and independent desktop preferences')
     ctx.close();browser.close()
 server.shutdown()

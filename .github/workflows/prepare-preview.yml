@@ -32,6 +32,7 @@ jobs:
         run: |
           EXE="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
           python tests/mobile-map-browser.py --executable "$EXE"
+          python tests/mobile-suite-browser.py --executable "$EXE"
           python tests/browser-smoke.py recorder-preview/index.html --executable "$EXE"
           python tests/mvr-browser.py --executable "$EXE"
           # FIX9: include real 1440p and 2000p exports.
@@ -57,7 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '4ba9239d7bf9518cd2657ee82d5d3dc78cd1135e'
+          ref: '180f77d1f817c81e13921e2fc8ca4abac702cd14'
           path: release-checkout
       - uses: actions/download-artifact@v4
         with:
@@ -65,13 +66,13 @@ jobs:
           path: verified
       - name: Create a distinct release branch from published RC14 MVR
         env:
-          RELEASE_BRANCH: preview/A113-RC14-MVR-Unified-FIX10-final
+          RELEASE_BRANCH: preview/A113-RC14-MVR-Unified-FIX11-final
         shell: bash
         run: |
           set -euo pipefail
           (cd verified && sha256sum -c SHA256SUMS)
           cd release-checkout
-          test "$(git rev-parse HEAD)" = '4ba9239d7bf9518cd2657ee82d5d3dc78cd1135e'
+          test "$(git rev-parse HEAD)" = '180f77d1f817c81e13921e2fc8ca4abac702cd14'
           sha256sum -c SHA256SUMS
           test "$(git ls-remote --heads origin "refs/heads/$RELEASE_BRANCH" | wc -l)" = 0
           git switch -c "$RELEASE_BRANCH"
@@ -79,10 +80,10 @@ jobs:
           sha256sum index.html recorder.html Tampermonkey.txt > SHA256SUMS
           sha256sum -c SHA256SUMS
           touch .nojekyll
-          printf '%s\n' '# A.113 RC14 MVR Unified Preview' 'Public preview only. Login is not enabled. The original Main and A107 are untouched.' 'FIX10: Responsive mobile map, touch pan and pinch, independent window and minimap preferences. FIX9: 1440p and 2000p editor output, actual encoded dimensions verified, plus FIX8 player-ID tribe affiliation comparisons; local portable MVR project with integrity validation and original media. Includes previous FIX7 capture safeguards, variable-speed editor and 13 themes. Physical capture still requires device validation; public Preview is not private. Tampermonkey.txt remains the original FIX6 backup.' > RC14-MVR-PREVIEW.md
+          printf '%s\n' '# A.113 RC14 MVR Unified Preview' 'Public preview only. Login is not enabled. The original Main and A107 are untouched.' 'FIX11: Mobile navigation, touch village actions, full app mobile layout, MVR capability detection and import/voice fallback, portrait editor and portable projects. FIX10: Responsive mobile map, touch pan and pinch, independent window and minimap preferences. FIX9: 1440p and 2000p editor output, actual encoded dimensions verified, plus FIX8 player-ID tribe affiliation comparisons; local portable MVR project with integrity validation and original media. Includes previous FIX7 capture safeguards, variable-speed editor and 13 themes. Physical capture still requires device validation; public Preview is not private. Tampermonkey.txt remains the original FIX6 backup.' > RC14-MVR-PREVIEW.md
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html recorder.html SHA256SUMS .nojekyll RC14-MVR-PREVIEW.md
-          git commit -m 'Validated preview: mobile map layout and touch controls'
+          git commit -m 'Validated preview: mobile Suite, map and MVR compatibility'
           git push origin "HEAD:refs/heads/$RELEASE_BRANCH"
           echo "Prepared $RELEASE_BRANCH; no Pages source or main changes."

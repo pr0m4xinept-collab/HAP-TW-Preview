@@ -83,3 +83,7 @@
 ## FIX10 — mobile map candidate
 Base published FIX9: 4ba9239d7bf9518cd2657ee82d5d3dc78cd1135e.
 Full-screen map on phones, compact scrollable tools, default single map, mobile-specific layout/crop and touch pan/pinch in world coordinates. Desktop layout and original map data, annotation and recording keys remain unchanged. Candidate requires full regression suite and Chromium mobile emulation; physical phones are subsequently required for real-device validation. Official A107 remains untouched.
+
+## FIX11 — Mobile Suite & MVR compatibility
+Base published FIX10: 180f77d1f817c81e13921e2fc8ca4abac702cd14, development 23a192205e67e0b313643fcfcf6575d439044600. Official A107 remains untouched.
+Mobile navigation shortcuts, long-press village menu, compact controls, table scrolling, MVR capability detection (no fabricated screen capture), native-screen-recording import, explicit voice preparation, safe automatic quality on mobile, lightweight editor settings and optional source aspect, actual encoded-dimension verification, cancel mobile export on hidden tab without losing project. All original storage, media, map, backup and high-resolution settings preserved. Browser emulation and synthetic media tests do not establish physical Android/iOS device support. Chrome Android does not expose screen capture in the web platform; on supported browsers user consent remains required.

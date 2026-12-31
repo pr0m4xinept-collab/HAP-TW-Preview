@@ -26,7 +26,8 @@ class RecorderCatalog(HTMLParser):
         if not self.skip:self.add(data)
 def upgraded_recorder():
     raw=runpy.run_path(str(root/'tools/editor-upgrade.py'))['upgrade'](original_recorder_bytes().decode('utf-8'))
-    return runpy.run_path(str(root/'tools/recording-upgrade.py'))['upgrade'](raw)
+    raw=runpy.run_path(str(root/'tools/recording-upgrade.py'))['upgrade'](raw)
+    return runpy.run_path(str(root/'tools/mobile-upgrade.py'))['upgrade'](raw)
 def config():
     parser=RecorderCatalog();parser.feed(upgraded_recorder())
     en=json.loads((root/'modules/mvr/i18n-en.json').read_text())
@@ -37,7 +38,7 @@ def js(obj):
     return json.dumps(obj,ensure_ascii=True,separators=(',',':')).replace('</','<\\/')
 def appearance_assets():
     raw=original_recorder_bytes().decode('utf-8')
-    css=(root/'src/shared-appearance.css').read_text()
+    css=(root/'src/shared-appearance.css').read_text()+'\n'+(root/'src/mobile-layout.css').read_text()
     palettes=json.loads((root/'modules/mvr/appearance.json').read_text())
     # Reuse the original MVR wallpaper art and styles, not a second approximation.
     start=raw.index('/* MVR original procedural wallpaper collection;')
