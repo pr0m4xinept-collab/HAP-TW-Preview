@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const camera=require('../src/map-touch.js');
+const rect={left:10,top:20,width:300,height:500},v={x:500,y:500,span:100};
+const p=(x,y)=>({x,y});
+assert.deepEqual(camera(v,rect,[p(160,270)],[p(190,330)]),{x:490,y:480,span:100});
+assert.deepEqual(camera(v,rect,[p(110,270),p(210,270)],[p(60,270),p(260,270)]),{x:500,y:500,span:50});
+assert.deepEqual(camera(v,rect,[p(110,270),p(210,270)],[p(90,270),p(290,270)]),{x:495,y:500,span:50});
+assert.equal(camera(v,rect,[p(0,0),p(5,0)],[p(0,0),p(10000,0)]).span,1);
+assert.deepEqual(camera({x:1,y:998,span:100},rect,[p(150,250)],[p(9000,-9000)]),{x:0,y:999,span:100});
+assert.deepEqual(camera(v,{width:0,height:0},[p(0,0)],[p(1,1)]),v);
+console.log('PASS mobile world-camera: pan, anchored pinch, zoom/world bounds and zero-sized canvas');

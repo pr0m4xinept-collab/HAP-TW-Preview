@@ -79,3 +79,7 @@
 - Unified FIX8 em desenvolvimento (31/12/2026): plano de continuidade MAP-MVR-ROADMAP.md; comparação de filiação tribal por IDs e datas de publicação com estados desconhecidos explícitos; arquivo portátil de edição MVR não destrutivo com media e hashes, importação transacional após validação e confirmação. Não é autosave, cifragem ou autenticação. Bases e chaves legadas preservadas; validação física captura e beta privada ainda pendentes. Publicação dependente de CI.
 
 - Unified FIX9: exportação MVR até 2000p (3556 × 2000 em 16:9), 1440p (QHD), opções anteriores e proporções mantidas. Validação da resolução no vídeo codificado, preferência por WebM acima de 1080p e projeto portátil compatível. FIX8 passou ambos os workflows e está preservada. Testes físicos em hardware real continuam pendentes.
+
+## FIX10 — mobile map candidate
+Base published FIX9: 4ba9239d7bf9518cd2657ee82d5d3dc78cd1135e.
+Full-screen map on phones, compact scrollable tools, default single map, mobile-specific layout/crop and touch pan/pinch in world coordinates. Desktop layout and original map data, annotation and recording keys remain unchanged. Candidate requires full regression suite and Chromium mobile emulation; physical phones are subsequently required for real-device validation. Official A107 remains untouched.

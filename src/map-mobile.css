@@ -1,0 +1,26 @@
+#hapMobileControls{display:none!important}
+@media (max-width:700px), (pointer:coarse) and (max-width:1100px){
+ #hap-map-panel{min-width:0!important;min-height:0!important}
+ #hap-map-panel>header{flex:0 0 auto!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;min-width:0!important;gap:4px!important;touch-action:pan-x}
+ #hap-map-panel>header>div:first-of-type:not(.hm-a73sides){display:none!important}
+ #hap-map-panel>header .hm-a73sides,#hap-map-panel .hm-a82nav{display:flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;min-width:max-content!important;justify-content:flex-start!important}
+ #hap-map-panel>header button,#hap-map-panel>header select,#hap-map-panel .hm-a65row button,#hap-map-panel .hm-maptools button{min-height:36px!important;white-space:nowrap;flex-shrink:0}
+ #hap-map-panel #hapMobileControls{display:inline-flex!important;align-items:center;flex:0 0 auto;order:-10}
+ #hap-map-panel .hm-a65bar{flex:0 0 auto;min-width:0!important;padding:3px!important}
+ #hap-map-panel .hm-a65row{flex-wrap:nowrap!important;min-width:0!important;overflow-x:auto!important;touch-action:pan-x;gap:4px!important}
+ #hap-map-panel #hapMapQuickSearch{flex:0 0 48%!important;min-width:110px!important;max-width:240px;font-size:16px!important;min-height:36px!important}
+ #hap-map-panel .hm-maptools{flex:0 0 auto!important;min-width:0!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;justify-content:flex-start!important;touch-action:pan-x;gap:4px!important;padding:3px!important}
+ #hap-map-panel .hm-maptools>*{flex-shrink:0!important;white-space:nowrap}
+ #hap-map-panel .hm-a88mainlabel{max-width:160px!important;overflow:hidden!important;text-overflow:ellipsis}
+ #hap-map-panel .hm-a88quick{display:none!important}
+ #hap-map-panel.hap-mobile-controls-open .hm-a88quick{display:flex!important;flex-wrap:nowrap!important;min-width:0!important;overflow-x:auto!important;touch-action:pan-x}
+ #hap-map-panel .hm-a88quick>*{flex-shrink:0!important}
+ #hap-map-panel .hm-a30workspace,#hap-map-panel .hm-a30stage{min-width:0!important;min-height:0!important}
+ #hap-map-panel canvas[data-id="canvas"]{touch-action:none!important}
+ #hap-map-panel .hm-a86grip,#hap-map-panel .hm-a82grip{display:none!important}
+ #hap-map-panel .hm-a82drawer{max-width:100%!important}
+ #hap-map-panel .hm-a88overviewhint{white-space:normal!important}
+}
+@media (max-height:500px) and (max-width:1100px){
+ #hap-map-panel:not(.hap-mobile-controls-open) .hm-a65bar{display:none!important}
+}
