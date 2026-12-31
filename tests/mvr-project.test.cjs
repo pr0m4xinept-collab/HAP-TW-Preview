@@ -25,5 +25,10 @@ vm.runInContext(fs.readFileSync(__dirname+'/../src/mvr-project.js','utf8'),ctx);
  await ctx.restoreProject(new Blob([bad]));assert.match(ctx.message,/cabeçalho/);assert.equal(ctx.assets[0],original);
  ctx.accept=false;await ctx.restoreProject(saved);assert.equal(ctx.assets[0],original);assert.match(ctx.message,/cancelada/);
  ctx.accept=true;await ctx.restoreProject(saved);assert.match(ctx.message,/recuperado/);assert.notEqual(ctx.assets[0],original);assert.deepEqual([...new Uint8Array(await ctx.assets[0].file.arrayBuffer())],[0,1,2,3]);assert.equal(ctx.clips[0].start,.25);assert.equal(ctx.clips[0].speed,2);assert.equal(ctx.clips[0].volume,.35);assert.equal(E('edAspect').value,'9:16');assert.equal(ctx.undo.length,0);assert(revoked.includes('blob:original'));
+ for(const resolution of ['480','720','1080','1440','2000']){
+  E('edSize').value=resolution;await ctx.saveProject();const archive=urls.get(E('edProjectDownload').href);assert(archive instanceof Blob);
+  E('edSize').value='720';await ctx.restoreProject(archive);assert.match(ctx.message,/recuperado/);assert.equal(E('edSize').value,resolution);
+ }
+ E('edSize').value='4000';await ctx.saveProject();assert.match(ctx.message,/inválido/);
  console.log('PASS portable project container, original media bytes, settings, checksums, cancellation, safe recovery (mock metadata, real SHA-256)');
 })().catch(e=>{console.error(e);process.exitCode=1;});

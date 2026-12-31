@@ -7,6 +7,11 @@ def upgrade(out):
         out=out.replace(a,b,1)
     one('<label for="edList">', (ROOT/'src/mvr-editor-extra.html').read_text()+(ROOT/'src/mvr-project.html').read_text()+'<label for="edList">')
     one('<progress id="edProgress"',(ROOT/'src/mvr-editor-output.html').read_text()+'<progress id="edProgress"')
+    one('<option value="1080">1080p</option><option value="480">480p</option></select></label><label><input id="edMute"', '<option value="1080">1080p</option><option value="1440">1440p (QHD)</option><option value="2000">2000p</option><option value="480">480p</option></select></label><label><input id="edMute"')
+    # Large canvases need a codec configuration that is not limited to AVC level 3.1.
+    one("const mime=['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));", "const formats=Number(E('edSize').value)>1080?['video/webm;codecs=vp8,opus','video/webm','video/mp4']:['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/webm;codecs=vp8,opus','video/webm'];const mime=formats.find(x=>MediaRecorder.isTypeSupported(x));")
+    one("if(!blob.size)throw Error('Resultado vazio.');if(outURL)", "if(!blob.size)throw Error('Resultado vazio.');if(Number(E('edSize').value)>1080){const probe=document.createElement('video'),url=URL.createObjectURL(blob);try{const ready=waitEvent(probe,'loadedmetadata',signal);probe.preload='metadata';probe.src=url;await ready;if(probe.videoWidth!==canvas.width||probe.videoHeight!==canvas.height)throw Error('O codificador não respeitou a resolução selecionada. Experimenta 1080p ou outro navegador.');}finally{probe.removeAttribute('src');probe.load();URL.revokeObjectURL(url);}}if(outURL)")
+
     one('O projeto fica em memória até fechares a página.','Sem descarregar o projeto, a sequência fica apenas em memória até fechares a página.')
     # Insert new controls before the original render() can invoke them.
     one("E('edExport').onclick=()=>{E('edProgress')",(ROOT/'src/mvr-editor-extra.js').read_text()+'\n'+(ROOT/'src/mvr-project.js').read_text()+"\nE('edExport').onclick=()=>{E('edProgress')")

@@ -20,6 +20,7 @@ function renderExtras(){
  E('edScrub').min=c?.start??0;E('edScrub').max=c?.end??1;updateScrub();
  for(const id of newControls)E(id).disabled=working||(!c&&['edMarkIn','edMarkOut','edDuplicate','edClipVolume','edClipSpeed','edResetClip','edScrub','edProjectSave'].includes(id));
  const spec=outputSpec();E('edOutputInfo').textContent=spec.width+' × '+spec.height+' · '+spec.fps+' fps · '+(spec.rate/1e6)+' Mbps';
+ E('edOutputInfo').title=Number(E('edSize').value)>1080?'Resoluções superiores a 1080p exigem mais recursos e não recuperam detalhe ausente no original. Usa 24 ou 30 fps se o computador tiver dificuldades.':'';
 }
 function markCursor(which){
  const c=clips[index];if(working||!c||v.src!==c.asset.url)return;

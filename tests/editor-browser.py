@@ -90,9 +90,31 @@ def main(executable):
         assert page.locator('#edDownload').get_attribute('href').startswith('blob:')
         dims=page.evaluate("""async()=>{const v=document.createElement('video');const p=new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=no});v.src=document.getElementById('edDownload').href;await p;return [v.videoWidth,v.videoHeight]}""")
         assert dims==[480,854],dims
+        # Test actual high-resolution output, all three formats and project persistence.
+        for resolution,square,wide in [('1440',1440,2560),('2000',2000,3556)]:
+            page.locator('#edSize').select_option(resolution)
+            for aspect,expected in [('1:1',(square,square)),('9:16',(square,wide)),('16:9',(wide,square))]:
+                page.locator('#edAspect').select_option(aspect)
+                expect(page.locator('#edOutputInfo')).to_contain_text(f'{expected[0]} × {expected[1]}')
+            page.locator('#edRate').select_option('8000000')
+            before=page.locator('#edDownload').get_attribute('href')
+            page.locator('#edExport').click()
+            page.wait_for_function("(old)=>document.getElementById('edDownload').href!==old",arg=before,timeout=60000)
+            dims=page.evaluate("""async()=>{const v=document.createElement('video');const p=new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=no});v.src=document.getElementById('edDownload').href;await p;return [v.videoWidth,v.videoHeight]}""")
+            assert dims==[wide,square],dims
+        page.locator('#edProjectSave').click()
+        expect(page.locator('#edProjectDownload')).to_be_visible(timeout=20000)
+        high=bytes(page.locator('#edProjectDownload').evaluate("async e=>[...new Uint8Array(await (await fetch(e.href)).arrayBuffer())]"))
+        page.reload(wait_until='domcontentloaded')
+        page.locator('#edOpen').evaluate('(e)=>e.click()')
+        page.locator('#edProjectFile').set_input_files({'name':'high-resolution.mvrproject','mimeType':'application/octet-stream','buffer':high})
+        expect(page.locator('#edList option')).to_have_count(2,timeout=20000)
+        assert page.locator('#edSize').input_value()=='2000'
+        expect(page.locator('#edOutputInfo')).to_contain_text('3556 × 2000')
+
         assert not errors,errors
         browser.close()
     server.shutdown()
-    print('PASS editor timeline, duplicate, undo/redo, cursor trim, clip gain, portable project recovery, corrupt file rejection, portrait crop and actual local export dimensions')
+    print('PASS editor timeline, duplicate, undo/redo, cursor trim, clip gain, portable project recovery, corrupt file rejection, portrait crop, actual exports at 480p/1440p/2000p, high-resolution project persistence')
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--executable',required=True);main(a.parse_args().executable)

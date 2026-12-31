@@ -20,7 +20,7 @@ function projectManifest(m){
   total+=a.bytes;if(total>MVR_PROJECT_LIMIT)bad();
  }
  for(const c of m.clips)if(!c||!Number.isInteger(c.asset)||!m.assets[c.asset]||!validRange(c.start,c.end,m.assets[c.asset].duration)||!Number.isFinite(c.volume)||c.volume<0||c.volume>1||![.5,.75,1,1.25,1.5,2].includes(c.speed))bad();
- const options={edSize:['480','720','1080'],edAspect:['16:9','9:16','1:1'],edFit:['contain','cover'],edFPS:['24','30','60'],edRate:['2000000','4000000','8000000']};
+ const options={edSize:['480','720','1080','1440','2000'],edAspect:['16:9','9:16','1:1'],edFit:['contain','cover'],edFPS:['24','30','60'],edRate:['2000000','4000000','8000000']};
  for(const [id,values] of Object.entries(options))if(!values.includes(m.config[id]))bad();
  if(typeof m.mute!=='boolean')bad();
  return total;
