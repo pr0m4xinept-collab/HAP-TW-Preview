@@ -11,9 +11,12 @@ window.HAPInstallReadability = function(doc) {
  const edits=new Map();
  const rgb=s=>{const m=String(s).match(/^rgba?\(\s*([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[, /]+([\d.]+))?\s*\)$/);return m?[+m[1],+m[2],+m[3],m[4]===undefined?1:+m[4]]:null};
  const mix=(a,b,t)=>a.slice(0,3).map((v,i)=>v*(1-t)+b[i]*t);
- const lum=c=>c.slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
- const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
- const minimum=(a,bs)=>Math.min(...bs.map(b=>contrast(a,b)));
+ const linear=Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});
+ const channel=v=>Number.isInteger(v)&&v>=0&&v<=255?linear[v]:(v/255<=.04045?v/255/12.92:((v/255+.055)/1.055)**2.4);
+ const lum=c=>channel(c[0])*.2126+channel(c[1])*.7152+channel(c[2])*.0722;
+ // Reuse background luminance for the many candidate shades tested for each element.
+ let luminances=new WeakMap();
+ const minimum=(a,bs)=>{const x=lum(a);let ys=luminances.get(bs);if(!ys){ys=bs.map(lum);luminances.set(bs,ys);}let min=Infinity;for(const y of ys)min=Math.min(min,(Math.max(x,y)+.05)/(Math.min(x,y)+.05));return min;};
  let timer=0, last=0;
  function restore(){
   for(const [e,v] of edits) {
@@ -27,6 +30,7 @@ window.HAPInstallReadability = function(doc) {
   timer=0;last=Date.now();
   if(!root.dataset.hapTheme||!doc.body)return;
   restore();
+  luminances=new WeakMap();
   const map=new WeakMap();
   const base=rgb(win.getComputedStyle(doc.body).backgroundColor)||[255,255,255,1];
   function backgrounds(e){

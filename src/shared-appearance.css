@@ -199,3 +199,7 @@ html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #brows tr.dragging{
 #mvrEditor .ed-scrubber{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;flex:1 1 200px}
 #mvrEditor .ed-scrubber input{grid-column:1 / -1;width:100%;accent-color:var(--hap-accent)}
 #mvrEditor #edScrubTime{color:var(--hap-muted);font-variant-numeric:tabular-nums}
+
+/* Explicit calculation bounds, not a change to the original formulas. */
+html.hap-layout-suite .hap-number-warning{display:block;max-width:100%;margin:4px 0;color:var(--hap-text)!important;background:var(--hap-raised)!important;border-left:3px solid #d88a26;padding:4px 7px;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+html.hap-layout-suite [data-hap-number-limited=true]{outline:2px solid #d88a26!important;outline-offset:1px}

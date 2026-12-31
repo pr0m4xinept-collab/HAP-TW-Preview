@@ -39,6 +39,15 @@ def run(path, executable, private=False):
             assert 'HAP' in page.title() or 'TW' in page.title(), page.title()
             assert page.locator('#speed').count()==1
             print('PASS application loads / calculator controls present')
+            if 'function hapReadNumber(' in source:
+                # Actual numeric UI and unchanged classic formula on synthetic quantities.
+                page.locator('[data-tab="units"]').first.evaluate('(e)=>e.click()')
+                result=page.evaluate('''()=>{const el=document.getElementById('uqty-spear');el.value='-5';calcU();const negative=[el.dataset.hapNumberLimited,document.getElementById('uw-spear').textContent,document.getElementById(el.getAttribute('aria-describedby').split(' ').at(-1)).textContent];el.value='2.5';calcU();const fraction=[el.dataset.hapNumberLimited,document.getElementById('uw-spear').textContent];el.value='2';calcU();const valid=[el.dataset.hapNumberLimited??null,document.getElementById('uw-spear').textContent];el.value='0';calcU();return {negative,fraction,valid};}''')
+                assert result['negative'][0:2]==['true','0'],result
+                assert '0' in result['negative'][2],result
+                assert result['fraction']==['true','100'] and result['valid']==[None,'100'],result
+                print('PASS calculator reports clamped negative and fractional troop quantities without changing correct totals')
+
             # Full browser check applies when the new candidate is actually in index.html.
             if 'function rc8NearestIndex(' not in source:
                 print('LEGACY: RC8 map and backup smoke checks not applicable to this published application')

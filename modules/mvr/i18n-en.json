@@ -153,5 +153,12 @@
   "Usar proporção do vídeo": "Use source aspect ratio",
   "Para exportar em alta resolução, confirma que há memória suficiente. Mantém o editor visível até terminar.": "For high-resolution export, verify that enough memory is available. Keep the editor visible until it finishes.",
   "A fonte selecionada não é suportada neste navegador.": "The selected source is not supported in this browser.",
-  "Exportação interrompida porque o navegador ficou em segundo plano. O projeto foi mantido.": "Export interrupted because the browser moved into the background. The project was preserved."
+  "Exportação interrompida porque o navegador ficou em segundo plano. O projeto foi mantido.": "Export interrupted because the browser moved into the background. The project was preserved.",
+  "Confirmar cópia guardada": "Confirm saved copy",
+  "Sem projeto na sequência.": "No project on the timeline.",
+  "Alterações ainda não guardadas.": "Unsaved changes.",
+  "Projeto guardado ou recuperado de um ficheiro.": "Project saved or restored from a file.",
+  "Cópia confirmada pelo utilizador.": "Copy confirmed by the user.",
+  "Limite de 500 segmentos por projeto.": "Limit of 500 clips per project.",
+  "Nenhum vídeo importado. Verifica o formato ou o limite de ficheiros.": "No video imported. Check the format or file limit."
 }

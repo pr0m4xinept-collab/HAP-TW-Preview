@@ -23,6 +23,14 @@ def main(executable):
         page.locator('#edFiles').set_input_files({'name':'test.webm','mimeType':'video/webm','buffer':bytes(data)})
         expect(page.locator('#edList option')).to_have_count(1,timeout=20000)
         expect(page.locator('#edTimeline button')).to_have_count(1)
+        dirty="()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented}"
+        assert page.evaluate(dirty),'unsaved editor must block accidental unload'
+        expect(page.locator('#edProjectState')).to_contain_text('não guardadas')
+        # Partial import must expose rejected media rather than silently report success.
+        page.locator('#edFiles').set_input_files({'name':'bad.webm','mimeType':'video/webm','buffer':b'not a video'})
+        expect(page.locator('#edStatus')).to_contain_text('Nenhum vídeo importado')
+        expect(page.locator('#edList option')).to_have_count(1)
+
         page.locator('#edIn').fill('0.2');page.locator('#edOut').fill('1.1');page.locator('#edTrim').click()
         page.locator('#edDuplicate').click();expect(page.locator('#edList option')).to_have_count(2)
         page.locator('#edUndo').click();expect(page.locator('#edList option')).to_have_count(1)
@@ -64,6 +72,12 @@ def main(executable):
         expect(page.locator('#edProjectDownload')).to_be_visible(timeout=20000)
         project=bytes(page.locator('#edProjectDownload').evaluate("async e=>[...new Uint8Array(await (await fetch(e.href)).arrayBuffer())]"))
         assert project.startswith(b'MVRP1\n')
+        assert page.evaluate(dirty),'preparing a download is not confirmation'
+        with page.expect_download():page.locator('#edProjectDownload').click()
+        expect(page.locator('#edProjectConfirm')).to_be_visible()
+        page.locator('#edProjectConfirm').click()
+        assert not page.evaluate(dirty)
+        expect(page.locator('#edProjectState')).to_contain_text('Projeto guardado')
         page.reload(wait_until='domcontentloaded')
         page.locator('#edOpen').evaluate('(e)=>e.click()')
         expect(page.locator('#edList option')).to_have_count(0)
@@ -105,6 +119,12 @@ def main(executable):
         page.locator('#edProjectSave').click()
         expect(page.locator('#edProjectDownload')).to_be_visible(timeout=20000)
         high=bytes(page.locator('#edProjectDownload').evaluate("async e=>[...new Uint8Array(await (await fetch(e.href)).arrayBuffer())]"))
+        assert page.evaluate(dirty),'preparing a download is not confirmation'
+        with page.expect_download():page.locator('#edProjectDownload').click()
+        expect(page.locator('#edProjectConfirm')).to_be_visible()
+        page.locator('#edProjectConfirm').click()
+        assert not page.evaluate(dirty)
+        expect(page.locator('#edProjectState')).to_contain_text('Projeto guardado')
         page.reload(wait_until='domcontentloaded')
         page.locator('#edOpen').evaluate('(e)=>e.click()')
         page.locator('#edProjectFile').set_input_files({'name':'high-resolution.mvrproject','mimeType':'application/octet-stream','buffer':high})
