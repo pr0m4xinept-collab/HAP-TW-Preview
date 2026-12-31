@@ -25,12 +25,12 @@ def main(executable):
         with context.expect_page(timeout=15000) as opened:
             page.locator('#hap95RecLaunch').click()
         rec=opened.value;rec.on('pageerror',lambda e:errors.append(str(e)))
-        rec.wait_for_load_state('domcontentloaded')
-        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX5'
+        rec.wait_for_url(origin+'/recorder.html?v=RC14-Unified-FIX6',wait_until='domcontentloaded',timeout=30000)
+        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX6'
         assert 'V3.35' in rec.title()
         expect(rec.locator('#captureType')).to_be_attached()
         assert rec.locator('#captureType option').evaluate_all('(xs)=>xs.map(x=>x.value)')==['monitor','window','browser']
-        assert rec.evaluate('window.opener === null')
+        assert rec.evaluate('window.opener !== null && window.opener.location.origin === location.origin')
         assert rec.locator('#source').count()==1
         assert rec.locator('#gifStudioOpen').count()==1
         rec.locator('#viewComplete').click()
@@ -43,20 +43,33 @@ def main(executable):
         assert rec.locator('.hap-shell-monogram').get_attribute('src')==page.locator('.hap-shell-monogram').get_attribute('src')
         expect(page.locator('#hapFooterCredits')).to_be_visible()
         expect(rec.locator('#hapMvrCredits')).to_be_visible()
-        assert rec.locator('#hapMvrCredits').get_attribute('href')==origin+'/?v=RC14-Unified-FIX5#hap-credits'
-        with context.expect_page() as credits_popup:
-            rec.locator('#hapMvrCredits').click()
-        credits_page=credits_popup.value
-        expect(credits_page.locator('#hapCredits')).to_be_visible(timeout=20000)
-        credits_page.close()
+        assert rec.locator('#hapMvrCredits').get_attribute('href')==origin+'/?v=RC14-Unified-FIX6#hap-credits'
+        # Repeated module navigation must retain both page instances and unsaved editor inputs.
+        rec.locator('#recordingLabel').fill('unsaved recorder input')
+        page.evaluate("window.__pairTest = 'Suite retained'")
+        rec.evaluate("window.__pairTest = 'Recorder retained'")
+        for _ in range(10):
+            rec.locator('#hapShellSuite').click()
+            page.locator('#hap95RecLaunch').click()
+            assert len(context.pages)==2
+        assert rec.locator('#recordingLabel').input_value()=='unsaved recorder input'
+        assert rec.evaluate('window.__pairTest')=='Recorder retained'
+        assert page.evaluate('window.__pairTest')=='Suite retained'
+        rec.locator('#hapMvrCredits').click()
+        expect(page.locator('#hapCredits')).to_be_visible(timeout=20000)
+        assert len(context.pages)==2
+        rec.locator('#hapShellAppearance').click()
+        expect(page.locator('#hapGlobalTheme')).to_be_visible()
+        assert len(context.pages)==2
+        page.locator('#hapShellSuite').click()
         assert page.locator('#hapGlobalTheme option').count()==13
         assert not rec.locator('#mvrTheme').is_visible()
-        assert rec.locator('#hapShellAppearance').get_attribute('target')=='_blank'
-        assert rec.locator('#hapShellSuite').get_attribute('target')=='_blank'
-        assert rec.locator('#hapShellSuite').get_attribute('href')==origin+'/?v=RC14-Unified-FIX5'
-        assert rec.locator('#hapShellAppearance').get_attribute('href')==origin+'/?v=RC14-Unified-FIX5#hap-appearance'
+        assert rec.locator('#hapShellAppearance').get_attribute('target')=='hap-suite:/'
+        assert rec.locator('#hapShellSuite').get_attribute('target')=='hap-suite:/'
+        assert rec.locator('#hapShellSuite').get_attribute('href')==origin+'/?v=RC14-Unified-FIX6'
+        assert rec.locator('#hapShellAppearance').get_attribute('href')==origin+'/?v=RC14-Unified-FIX6#hap-appearance'
         assert page.locator('#hap-suite-shell #hap95RecLaunch').count()==1
-        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX5'
+        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX6'
         page.locator('#hapShellAppearance').click()
         expect(page.locator('#hapGlobalTheme')).to_be_visible()
         expect(page.locator('#hapShellAppearance')).to_be_hidden()

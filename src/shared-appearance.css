@@ -163,3 +163,36 @@ html[data-hap-theme] #mvrEditor #edTimeline button[aria-pressed=true]{background
 #mvrEditor .ed-output-extra select{width:100%;min-height:0}
 #mvrEditor .ed-output-extra output{flex-basis:100%}
 #mvrEditor #edClipVolume{width:110px}
+
+/* FIX6: legacy recommendation cards and forum reader settings share the active palette. */
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hap49Strategy .s49-metric,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hap49Strategy .s49-action,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapForumVoice details{
+ background:var(--hap-raised)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hap49Strategy .s49-action .s49-metric{
+ background:transparent!important;color:var(--hap-text)!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hap49Strategy .s49-action h4{
+ color:var(--hap-accent)!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapForumVoice details>summary{
+ background:var(--hap-panel)!important;color:var(--hap-text)!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapForumVoice :is(label,output){
+ color:var(--hap-text)!important
+}
+/* Remaining classic table / helper surfaces found in source audit. */
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #ops #opRows tr,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #ops #opRows td:first-child,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapSizing,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapOptionalSizing,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapReference,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hapMapLiveState{
+ background:var(--hap-raised)!important;color:var(--hap-text)!important;border-color:var(--hap-line)!important
+}
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #hap81Rows tr.hap81-selected td,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #units .ua-selected td,
+html.hap-layout-suite:not([data-hap-theme="tw-classic"]) #brows tr.dragging{
+ background:color-mix(in srgb,var(--hap-accent) 15%,var(--hap-panel))!important;color:var(--hap-text)!important
+}

@@ -43,6 +43,12 @@ window.HAPInstallReadability = function(doc) {
    map.set(e,bs);return bs;
   }
   const elements=doc.body.querySelectorAll('*');
+  const palette=win.getComputedStyle(root);
+  const themeColor=token=>{const v=palette.getPropertyValue(token).trim();return /^#[0-9a-f]{6}$/i.test(v)?[1,3,5].map(i=>parseInt(v.slice(i,i+2),16)):rgb(v);};
+  const text=themeColor('--hap-text'),muted=themeColor('--hap-muted');
+  const accent=themeColor('--hap-accent');
+  const same=(a,b)=>b&&a.slice(0,3).every((v,i)=>Math.abs(v-b[i])<2);
+  const nonClassic=root.dataset.hapTheme!=='tw-classic';
   for(const e of elements){
    if(!e.style||e.matches('script,style,option,button:disabled,input:disabled,textarea:disabled,select:disabled,[type=color],[type=range],[type=checkbox],[type=radio]')||e.closest(ignore))continue;
    if(!e.matches('input,select,textarea')&&![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;
@@ -50,9 +56,16 @@ window.HAPInstallReadability = function(doc) {
    const s=win.getComputedStyle(e);
    if(s.visibility!=='visible'||s.opacity==='0')continue;
    const a=rgb(s.color);if(!a)continue;
-   const bs=backgrounds(e);if(minimum(a,bs)>=4.5)continue;
+   const bs=backgrounds(e);
+   // Replace legacy brown neutral text even when the ratio happens to pass.
+   // Preserve the actual palette, explicit semantic/status classes and map symbols.
+   const warm=a[0]>a[1]+13&&a[1]>a[2]+9&&a[0]-a[2]<150&&a[0]<205;
+   const neutral=nonClassic&&warm&&!same(a,text)&&!same(a,muted)&&!same(a,accent)&&!e.closest('.good,.bad,.warning,.warn,.danger,.resource-w,.resource-c,.resource-i,[data-type],[role=status],#hap-map-panel');
+   const preferred=neutral?(e.matches('small,.muted,.hint,.help')?muted:text):null;
+   const replacement=preferred&&minimum(preferred,bs)>=4.5?preferred:null;
+   if(!replacement&&minimum(a,bs)>=4.5)continue;
    // Find the smallest lightening or darkening that attains the AA text ratio.
-   let best=null, bestT=Infinity;
+   let best=replacement, bestT=replacement?0:Infinity;
    for(const target of [[0,0,0],[255,255,255]]){
     for(let i=1;i<=20;i++){const t=i/20, c=mix(a,target,t).map(Math.round);if(minimum(c,bs)>=4.6){if(t<bestT){best=c;bestT=t}break}}
    }

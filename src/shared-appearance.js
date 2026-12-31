@@ -10,14 +10,40 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function read(){try{const s=JSON.parse(localStorage.getItem(key));if(valid(s))state=s;else{const oldFx=localStorage.getItem('mvr.appearance.fx.v1'),oldMotion=localStorage.getItem('mvr-brand-motion-v1');if(fx.includes(oldFx))state.fx=oldFx;if(oldMotion!==null)state.motion=oldMotion==='1';}}catch{}}
 read();
 const node=(tag,id,cls,text)=>{const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+// Two cooperating, same-origin module windows. Never reload an existing recorder.
+const names={suite:'hap-suite:'+base.pathname,mvr:'hap-mvr:'+base.pathname};
+const selfModule=isMvr?'mvr':'suite', otherModule=isMvr?'suite':'mvr';
+if(window===window.top)window.name=names[selfModule];
+const peers={};
+const modulePath=(u,kind)=>u.origin===base.origin&&(kind==='mvr'?u.pathname===base.pathname+'recorder.html':[base.pathname,base.pathname+'index.html',base.pathname+'private.html'].includes(u.pathname));
+function navigateModule(url){
+ const u=new URL(url,location.href),kind=modulePath(u,'mvr')?'mvr':'suite';
+ if(!modulePath(u,kind)||kind===selfModule)return null;
+ let w=peers[kind];
+ // The opener is trusted only if it is our exact same-origin companion module.
+ if(!w||w.closed){try{if(window.opener&&!window.opener.closed&&modulePath(new URL(window.opener.location.href),kind))w=window.opener;}catch{}}
+ if(!w||w.closed)w=window.open('',names[kind]);
+ if(!w){alert(root.lang.startsWith('pt')?'Permite a abertura do separador da Suite/MVR no navegador.':'Allow the Suite/MVR tab to open in your browser.');return null;}
+ peers[kind]=w;
+ try{
+  const current=new URL(w.location.href);
+  if(current.href==='about:blank'){w.location.replace(u.href);}
+  else if(modulePath(current,kind)){
+   if(kind==='suite'&&u.hash)w.HAPModuleAction?.(u.hash);
+  }else{alert(root.lang.startsWith('pt')?'O separador está noutra página. Fecha-o ou regressa à Suite/MVR.':'The companion tab is on another page. Close it or return to Suite/MVR.');return null;}
+  w.focus();return w;
+ }catch{alert(root.lang.startsWith('pt')?'O separador da Suite/MVR não está acessível. Verifica-o antes de continuar.':'The Suite/MVR tab is not accessible. Check it before continuing.');return null;}
+}
+window.HAPNavigateModule=navigateModule;
+if(!isMvr)window.HAPModuleAction=hash=>{if(hash==='#hap-appearance')openAppearance();else if(hash==='#hap-credits')document.getElementById('hapFooterCredits')?.click();};
 const labelNodes=[];
 function translated(e,pt,en=pt){labelNodes.push([e,pt,en]);e.textContent=pt;return e;}
-function link(id,pt,en,url,active){const a=translated(node('a',id),pt,en);a.href=url.href;if(active){a.setAttribute('aria-current','page');a.addEventListener('click',e=>e.preventDefault());}else{a.target='_blank';a.rel='noopener noreferrer';}return a;}
+function link(id,pt,en,url,active){const a=translated(node('a',id),pt,en);a.href=url.href;if(active){a.setAttribute('aria-current','page');a.addEventListener('click',e=>e.preventDefault());}else if(isMvr){a.target=names.suite;a.addEventListener('click',e=>{e.preventDefault();navigateModule(a.href);});}return a;}
 const shell=node('div','hap-suite-shell','hap-suite-shell');shell.setAttribute('role','banner');shell.setAttribute('data-hap27-ignore','1');
 const brand=node('div',null,'hap-shell-brand'),mono=node('img',null,'hap-shell-monogram'),words=node('div');
 mono.src=window.HAP_CREDIT_EMBLEM;mono.alt='Hunters Anti Pest';mono.width=76;mono.height=50;words.append(node('h1',null,'hap-shell-name','TW HAP Tactical Suite'),translated(node('p',null,'hap-shell-module'),isMvr?'MVR · Master Vanguard Recorder':'Centro de comando',isMvr?'MVR · Master Vanguard Recorder':'Command center'));
 brand.append(mono,words);const nav=node('div',null,'hap-shell-actions');
-const suiteUrl=new URL(base);suiteUrl.searchParams.set('v','RC14-Unified-FIX5');
+const suiteUrl=new URL(base);suiteUrl.searchParams.set('v','RC14-Unified-FIX6');
 const settings=new URL(suiteUrl);settings.hash='hap-appearance';
 const creditsUrl=new URL(suiteUrl);creditsUrl.hash='hap-credits';
 const suiteLink=link('hapShellSuite','Tactical Suite','Tactical Suite',suiteUrl,false);

@@ -37,6 +37,7 @@ def audit(executable):
         themes=suite.locator('#hapGlobalTheme option').evaluate_all('(xs)=>xs.map(x=>x.value)')
         assert len(themes)==13
         views=suite.locator('#hapNav button[data-tab],#hapNav button[data-view]').evaluate_all('(xs)=>xs.map(e=>[e.dataset.tab?"data-tab":"data-view",e.dataset.tab||e.dataset.view])')
+        assert ('data-view','home') in views and ('data-view','forumvoice') in views,views
         def check(scope,theme,name):
             nonlocal total
             result=scope.evaluate(AUDIT)
@@ -57,6 +58,14 @@ def audit(executable):
                 check(suite,theme,val)
                 if theme!='tw-classic':
                     assert suite.locator('#hap54ContextHelp').evaluate('''e=>{const s=getComputedStyle(e),p=getComputedStyle(document.documentElement).getPropertyValue('--hap-panel').trim(),c=document.createElement('span');c.style.color=p;document.body.append(c);const expected=getComputedStyle(c).color;c.remove();return s.backgroundColor===expected}'''),(theme,val,'quick guide background')
+                if theme!='tw-classic' and val in ('home','forumvoice'):
+                    selectors=['#hap49Strategy .s49-metrics>.s49-metric','#hap49Strategy .s49-action'] if val=='home' else ['#hapForumVoice details']
+                    for selector in selectors:
+                        cards=suite.locator(selector)
+                        assert cards.count()>0,(theme,val,selector)
+                        for card in cards.all():
+                            actual,expected=card.evaluate("""e=>{const p=getComputedStyle(document.documentElement).getPropertyValue('--hap-raised').trim();return [getComputedStyle(e).backgroundColor,'rgb('+p.slice(1).match(/../g).map(x=>parseInt(x,16)).join(', ')+')']}""")
+                            assert actual==expected,(theme,selector,actual,expected)
                 if val=='reports':
                     report=suite.locator('#hapReportFrame').element_handle().content_frame()
                     expect(report.locator('html')).to_have_attribute('data-hap-readability-scanned',theme,timeout=10000)

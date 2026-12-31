@@ -33,7 +33,7 @@ jobs:
           EXE="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
           python tests/browser-smoke.py recorder-preview/index.html --executable "$EXE"
           python tests/mvr-browser.py --executable "$EXE"
-          # FIX5: test with embedded synthetic media and direct report palette audit.
+          # FIX6: test with embedded synthetic media and direct report palette audit.
           python tests/editor-browser.py --executable "$EXE"
           python tests/theme-audit.py --executable "$EXE"
       - name: Package exact verified public files
@@ -55,7 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: '2414d48010eb1d4a8af679b8e07c13b05a321494'
+          ref: '6ff6fbdf58753118c2874d7a3dace5b2a7a32f1f'
           path: release-checkout
       - uses: actions/download-artifact@v4
         with:
@@ -63,13 +63,13 @@ jobs:
           path: verified
       - name: Create a distinct release branch from published RC14 MVR
         env:
-          RELEASE_BRANCH: preview/A113-RC14-MVR-Unified-FIX5-final
+          RELEASE_BRANCH: preview/A113-RC14-MVR-Unified-FIX6-final
         shell: bash
         run: |
           set -euo pipefail
           (cd verified && sha256sum -c SHA256SUMS)
           cd release-checkout
-          test "$(git rev-parse HEAD)" = '2414d48010eb1d4a8af679b8e07c13b05a321494'
+          test "$(git rev-parse HEAD)" = '6ff6fbdf58753118c2874d7a3dace5b2a7a32f1f'
           sha256sum -c SHA256SUMS
           test "$(git ls-remote --heads origin "refs/heads/$RELEASE_BRANCH" | wc -l)" = 0
           git switch -c "$RELEASE_BRANCH"
@@ -77,10 +77,10 @@ jobs:
           sha256sum index.html recorder.html Tampermonkey.txt > SHA256SUMS
           sha256sum -c SHA256SUMS
           touch .nojekyll
-          printf '%s\n' '# A.113 RC14 MVR Unified Preview' 'Public preview only. Login is not enabled. The original Main and A107 are untouched.' 'Themed guide and report surfaces, MVR timeline and export controls; all 13 themes checked. Shared appearance with 13 themes and single language setting (translations partial). Physical recording not tested. Tampermonkey.txt remains the original FIX6 backup.' > RC14-MVR-PREVIEW.md
+          printf '%s\n' '# A.113 RC14 MVR Unified Preview' 'Public preview only. Login is not enabled. The original Main and A107 are untouched.' 'FIX6: themed diagnostics and forum reader; same-origin Suite/MVR tab reuse without reloading existing recorder; all 13 themes checked. Shared appearance with 13 themes and single language setting (translations partial). Physical recording not tested. Tampermonkey.txt remains the original FIX6 backup.' > RC14-MVR-PREVIEW.md
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html recorder.html SHA256SUMS .nojekyll RC14-MVR-PREVIEW.md
-          git commit -m 'Validated preview: coherent guide and report surfaces, MVR editor upgrade'
+          git commit -m 'Validated preview: theme coherence and reusable Suite/MVR tabs'
           git push origin "HEAD:refs/heads/$RELEASE_BRANCH"
           echo "Prepared $RELEASE_BRANCH; no Pages source or main changes."
