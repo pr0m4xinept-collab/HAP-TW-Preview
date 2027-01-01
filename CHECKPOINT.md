@@ -101,3 +101,9 @@ Base published FIX12: 8210816d378bfc2959f0af8c7bf24a03e3b07648; development f926
 - Export: cancel on hidden tab on both PC and phone rather than risk a silently broken realtime export; keep original project. Independent timeout on stalled segment even if frame callback stops. Original export choices through 2000p retained.
 - Mobile map: directly open individual village selection; a second pointer cannot replace or commit another pointer's annotation draft. Mouse operations, map geometry and storage unchanged.
 - All existing regressions plus actual browser-recording to editor and complete sequence preview, mobile controls; physical hardware and real account still unverified.
+
+## FIX14 — Advanced Video Studio (01/01/2027)
+Base published FIX13: 046375def92d9ef423e323ea9d631c0cfc3e6d60; development 810ad185771784ba673c6d547424333f005681b1. Preserve exact FIX13 backup and official A107.
+- Per-segment rotation, mirror, zoom, brightness/contrast/saturation, bounded text overlay with adjustable position/size/color, visual and audio fades to/from black (not overlapping crossfades). No original media is changed. Same canvas painter for optional lightweight preview and actual export; no per-frame pixel readback; rate-gate expensive export paints, throttle progress, and stop preview when idle. Output choices through 2000p and existing limits retained; quality presets and 12/20/32 Mbps options, estimated file size (not exact).
+- Global timeline seek accounts for clip speed; native desktop drag reorder and original mobile move buttons; keyboard split and undo/redo when not editing inputs. Effects use original undo snapshots and portable project v2, preserve v1 import, reject malformed effects and old readers reject v2 rather than lose changes.
+- Full previous CI, new effect unit tests and actual browser encoded pixel verification; real hardware, long recordings, multi-track editor and private deployment remain unverified/unimplemented.

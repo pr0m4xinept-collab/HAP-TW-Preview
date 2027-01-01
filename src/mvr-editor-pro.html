@@ -1,0 +1,24 @@
+<div id="edProPreview" hidden>
+ <div class="ed-timeline-head"><strong>Resultado da edição</strong><small>Pré-visualização leve</small></div>
+ <canvas id="edFxCanvas" width="640" height="360" aria-label="Pré-visualização dos efeitos"></canvas>
+</div>
+<details id="edFxPanel" class="ed-pro-panel">
+ <summary>Imagem, texto e transições</summary>
+ <div class="ed-pro-grid">
+  <label>Rotação <select id="edFxRotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+  <label>Zoom <input id="edFxZoom" type="range" min="1" max="2" step=".05"><output id="edFxZoomValue"></output></label>
+  <label>Luminosidade <input id="edFxBrightness" type="range" min="50" max="150" step="5"><output id="edFxBrightnessValue"></output></label>
+  <label>Contraste <input id="edFxContrast" type="range" min="50" max="150" step="5"><output id="edFxContrastValue"></output></label>
+  <label>Saturação <input id="edFxSaturation" type="range" min="0" max="200" step="5"><output id="edFxSaturationValue"></output></label>
+  <label class="ed-check"><input id="edFxMirror" type="checkbox"> Espelhar imagem</label>
+  <label class="ed-pro-wide">Texto no segmento <textarea id="edFxTitle" maxlength="160" rows="2" placeholder="Título, comentário ou legenda"></textarea></label>
+  <label>Posição do texto <select id="edFxTitlePosition"><option value="bottom">Em baixo</option><option value="center">Centro</option><option value="top">Em cima</option></select></label>
+  <label>Tamanho do texto <input id="edFxTitleSize" type="range" min="3" max="8" step="0.5"><output id="edFxTitleSizeValue"></output></label>
+  <label>Cor do texto <input id="edFxTitleColor" type="color" value="#ffffff"></label>
+  <label>Entrada gradual (s) <select id="edFxFadeIn"><option value="0">0</option><option value="0.25">0,25</option><option value="0.5">0,5</option><option value="1">1</option><option value="2">2</option></select></label>
+  <label>Saída gradual (s) <select id="edFxFadeOut"><option value="0">0</option><option value="0.25">0,25</option><option value="0.5">0,5</option><option value="1">1</option><option value="2">2</option></select></label>
+  <label class="ed-check"><input id="edFxShow" type="checkbox"> Pré-visualizar resultado</label>
+  <button id="edFxReset" type="button">Repor efeitos</button>
+ </div>
+ <small>Os efeitos aplicam-se ao segmento selecionado, sem alterar o vídeo original. As entradas e saídas graduais escurecem a imagem e reduzem o som.</small>
+</details>

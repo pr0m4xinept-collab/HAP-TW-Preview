@@ -13,14 +13,14 @@ async function projectDigest(blob){
 }
 function projectManifest(m){
  const bad=()=>{throw Error('Projeto inválido ou incompatível.');};
- if(!m||m.format!=='mvr-project-v1'||!Array.isArray(m.assets)||!m.assets.length||m.assets.length>50||!Array.isArray(m.clips)||!m.clips.length||m.clips.length>500||!m.config||typeof m.config!=='object'||!Number.isInteger(m.index)||m.index<0||m.index>=m.clips.length)bad();
+ if(!m||!['mvr-project-v1','mvr-project-v2'].includes(m.format)||!Array.isArray(m.assets)||!m.assets.length||m.assets.length>50||!Array.isArray(m.clips)||!m.clips.length||m.clips.length>500||!m.config||typeof m.config!=='object'||!Number.isInteger(m.index)||m.index<0||m.index>=m.clips.length)bad();
  let total=0;
  for(const a of m.assets){
   if(!a||typeof a.name!=='string'||!a.name.length||a.name.length>200||typeof a.type!=='string'||!(/^(video\/[a-z0-9.+-]+|application\/octet-stream)$/i.test(a.type))||!Number.isSafeInteger(a.bytes)||a.bytes<=0||!Number.isFinite(a.duration)||a.duration<.05||!(/^[a-f0-9]{64}$/.test(a.hash)))bad();
   total+=a.bytes;if(total>MVR_PROJECT_LIMIT)bad();
  }
- for(const c of m.clips)if(!c||!Number.isInteger(c.asset)||!m.assets[c.asset]||!validRange(c.start,c.end,m.assets[c.asset].duration)||!Number.isFinite(c.volume)||c.volume<0||c.volume>1||![.5,.75,1,1.25,1.5,2].includes(c.speed))bad();
- const options={edSize:['480','720','1080','1440','2000'],edAspect:['16:9','9:16','1:1'],edFit:['contain','cover'],edFPS:['24','30','60'],edRate:['2000000','4000000','8000000']};
+ for(const c of m.clips)if(!c||!Number.isInteger(c.asset)||!m.assets[c.asset]||!validRange(c.start,c.end,m.assets[c.asset].duration)||!Number.isFinite(c.volume)||c.volume<0||c.volume>1||![.5,.75,1,1.25,1.5,2].includes(c.speed)||(m.format==='mvr-project-v2'&&(!mvrFxValid(c)||Object.keys(MVR_FX_DEFAULTS).some(k=>!Object.hasOwn(c,k)||c[k]===null))))bad();
+ const options={edSize:['480','720','1080','1440','2000'],edAspect:['16:9','9:16','1:1'],edFit:['contain','cover'],edFPS:['24','30','60'],edRate:['2000000','4000000','8000000','12000000','20000000','32000000']};
  for(const [id,values] of Object.entries(options))if(!values.includes(m.config[id]))bad();
  if(typeof m.mute!=='boolean')bad();
  return total;
@@ -37,7 +37,7 @@ async function saveProject(){
  try{
   const records=[];
   for(const a of used){status('A verificar os vídeos originais…');records.push({name:a.name.slice(0,200),type:a.file.type.split(';')[0]||'application/octet-stream',bytes:a.file.size,duration:a.duration,hash:await projectDigest(a.file)});}
-  const m={format:'mvr-project-v1',assets:records,clips:clips.map(c=>({asset:used.indexOf(c.asset),start:c.start,end:c.end,volume:c.volume??1,speed:c.speed??1})),index,config:Object.fromEntries(projectConfigIds.map(id=>[id,E(id).value])),mute:E('edMute').checked};
+  const m={format:'mvr-project-v2',assets:records,clips:clips.map(c=>({asset:used.indexOf(c.asset),start:c.start,end:c.end,volume:c.volume??1,speed:c.speed??1,...mvrFx(c)})),index,config:Object.fromEntries(projectConfigIds.map(id=>[id,E(id).value])),mute:E('edMute').checked};
   projectManifest(m);
   const bytes=new TextEncoder().encode(JSON.stringify(m));if(bytes.length>MVR_PROJECT_HEADER)throw Error('Projeto demasiado complexo.');
   const size=new Uint8Array(4);new DataView(size.buffer).setUint32(0,bytes.length,false);
@@ -71,7 +71,7 @@ async function restoreProject(file){
   if(clips.length&&!confirm('Substituir a sequência atual pelo projeto verificado? Guarda primeiro o projeto atual.'))return status('Abertura cancelada. Projeto atual preservado.');
   v.pause();v.removeAttribute('src');v.load();
   for(const a of assets)URL.revokeObjectURL(a.url);
-  assets=pending.splice(0);clips=m.clips.map(c=>({asset:assets[c.asset],start:c.start,end:c.end,volume:c.volume,speed:c.speed}));index=m.index;undo=[];redo=[];
+  assets=pending.splice(0);clips=m.clips.map(c=>({asset:assets[c.asset],start:c.start,end:c.end,volume:c.volume,speed:c.speed,...(m.format==='mvr-project-v2'?mvrFx(c):MVR_FX_DEFAULTS)}));index=m.index;undo=[];redo=[];
   for(const id of projectConfigIds)E(id).value=m.config[id];E('edMute').checked=m.mute;
   if(outURL)URL.revokeObjectURL(outURL);outURL=null;E('edDownload').hidden=true;E('edDownload').removeAttribute('href');
   clearProjectLink();status('Projeto verificado e recuperado.');

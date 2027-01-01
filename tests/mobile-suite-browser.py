@@ -64,6 +64,13 @@ def main(executable):
         expect(rec.locator('#edMobileTools')).to_be_visible()
         rec.locator('#edFiles').set_input_files({'name':'test.webm','mimeType':'video/webm','buffer':clip})
         expect(rec.locator('#edList option')).to_have_count(1)
+        rec.locator('#edFxPanel summary').tap()
+        rec.locator('#edFxRotation').select_option('90')
+        expect(rec.locator('#edFxCanvas')).to_be_visible()
+        check(rec,'MVR mobile effects controls')
+        rec.locator('#edFxReset').tap()
+        rec.locator('#edFxShow').uncheck()
+        rec.locator('#edFxPanel summary').tap()
         rec.locator('#edMobileLight').tap()
         assert rec.locator('#edSize').input_value()=='480'
         assert rec.locator('#edFPS').input_value()=='24'

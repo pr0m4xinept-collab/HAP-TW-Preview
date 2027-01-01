@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');
+const {mvrFx,mvrFxValid,mvrFade,mvrFilter,mvrGeometry,mvrTitleLines,mvrTimelineAt,mvrQualityPreset}=require('../src/mvr-editor-effects.js');
+const f=mvrFx({rotation:90,zoom:1.5,title:'HAP',mirror:true});
+assert(mvrFxValid(f));assert(!mvrFxValid({...f,rotation:45}));assert(!mvrFxValid({...f,title:'x'.repeat(161)}));assert(!mvrFxValid({...f,titleColor:'url(x)'}));assert(!mvrFxValid({...f,zoom:Infinity}));
+const g=mvrGeometry(1920,1080,1920,1080,f,'contain');assert.equal(g.angle,Math.PI/2);assert.equal(g.width,1620);assert.equal(g.height,911.25);assert(g.mirror);
+assert.equal(mvrFilter(mvrFx()),'none');assert.equal(mvrFilter(mvrFx({saturation:0})),'brightness(100%) contrast(100%) saturate(0%)');
+const c={start:2,end:6,speed:2,fadeIn:1,fadeOut:1};assert.equal(mvrFade(c,2),0);assert.equal(mvrFade(c,3),.5);assert.equal(mvrFade(c,4),1);assert.equal(mvrFade(c,6),0);
+assert.deepEqual(mvrTimelineAt([{start:2,end:6,speed:2},{start:5,end:8}],2.5),{index:1,time:5.5});
+assert.deepEqual(mvrTimelineAt([{start:2,end:6,speed:2}],99),{index:0,time:6});
+assert.deepEqual(mvrTitleLines({measureText:s=>({width:s.length})},'ABCDEFG',3),['ABC','DEF','G']);
+assert.equal(mvrQualityPreset('max').rate,'20000000');
+console.log('PASS editor effect bounds, rotation geometry, fade timing at variable speed, global timeline seek and output presets');
