@@ -45,3 +45,11 @@ html[data-hap-theme] #mvrEditor #edExport:not(:disabled){background:var(--hap-ac
  #mvrEditor .ed-studio-header .edrow{width:100%}
  #mvrEditor .ed-workspace-section{padding:8px}
 }
+/* Only the multi-line segment list is tall; all dropdowns remain compact. */
+#mvrEditor select:not(#edList){min-height:36px;width:auto;max-width:100%;box-sizing:border-box}
+#mvrEditor .ed-pro-grid select,#mvrEditor .ed-output-extra select{width:100%}
+#mvrEditor .ed-look-tools>label{min-width:0;flex:1 1 158px}
+#mvrEditor .ed-look-tools>label select{width:100%}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ #mvrEditor select:not(#edList){min-height:40px!important}
+}

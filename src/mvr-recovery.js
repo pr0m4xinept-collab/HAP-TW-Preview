@@ -47,12 +47,12 @@ async function studioDraftRefresh(){
 }
 function studioDraftChanged(){
  studioDraftEdits++;if(!studioDraftEnabled)return;
- clearTimeout(studioDraftTimer);studioDraftTimer=setTimeout(()=>void studioDraftSave(),1800);
+ clearTimeout(studioDraftTimer);studioDraftTimer=setTimeout(()=>void studioDraftSave(),4500);
 }
 async function studioDraftSave(){
  clearTimeout(studioDraftTimer);studioDraftTimer=0;
  if(!studioDraftEnabled||studioDraftBusy||studioDraftSaved===studioDraftEdits)return;
- if(working){studioDraftTimer=setTimeout(()=>void studioDraftSave(),1800);return;}
+ if(working){studioDraftTimer=setTimeout(()=>void studioDraftSave(),4500);return;}
  if(!clips.length){studioDraftNote('Sem segmentos; o rascunho anterior foi conservado.');return;}
  const epoch=studioDraftEpoch,edit=studioDraftEdits;
  studioDraftBusy=true;studioDraftUI();
@@ -69,7 +69,7 @@ async function studioDraftSave(){
   if(epoch===studioDraftEpoch){studioDraftEnabled=false;studioDraftEpoch++;studioDraftNote((e?.message||'Falha ao guardar rascunho.')+' · Cópia anterior conservada.');}
  }finally{
   studioDraftBusy=false;studioDraftUI();
-  if(studioDraftEnabled&&studioDraftSaved!==studioDraftEdits){clearTimeout(studioDraftTimer);studioDraftTimer=setTimeout(()=>void studioDraftSave(),1800);}
+  if(studioDraftEnabled&&studioDraftSaved!==studioDraftEdits){clearTimeout(studioDraftTimer);studioDraftTimer=setTimeout(()=>void studioDraftSave(),4500);}
  }
 }
 E('edRecoveryOn').onchange=async()=>{

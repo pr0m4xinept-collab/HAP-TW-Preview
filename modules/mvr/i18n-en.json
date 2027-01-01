@@ -227,7 +227,6 @@
   "Colar ajustes de imagem": "Paste image adjustments",
   "Recuperação automática local": "Local automatic recovery",
   "Ativar rascunho automático": "Enable automatic draft",
-  "Opcional. Guarda uma cópia até 128 MB neste navegador, incluindo os vídeos. Não é uma cópia na nuvem; limpar os dados do site pode apagá-la.": "Optional. Keeps a copy up to 128 MB in this browser, including videos. This is not a cloud backup; clearing site data may delete it.",
   "Guardar agora": "Save now",
   "Recuperar rascunho": "Recover draft",
   "Apagar rascunho": "Delete draft",
@@ -238,5 +237,6 @@
   "Ainda não existe rascunho local.": "No local draft yet.",
   "A preparar rascunho local…": "Preparing local draft…",
   "Recuperação desativada. O rascunho existente é conservado.": "Recovery disabled. Existing draft retained.",
-  "Rascunho local apagado.": "Local draft deleted."
+  "Rascunho local apagado.": "Local draft deleted.",
+  "Opcional. Guarda uma cópia até 128 MB neste navegador, incluindo os vídeos. Não é uma cópia na nuvem; limpar os dados do site pode apagá-la. Quem tiver acesso a este perfil do navegador poderá abri-la.": "Optional. Keeps a copy up to 128 MB in this browser, including videos. This is not a cloud backup; clearing site data may delete it. Anyone with access to this browser profile may open it."
 }
