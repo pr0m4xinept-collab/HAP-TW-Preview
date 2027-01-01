@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');
+const m=require('../src/mvr-multitrack-model.js');
+const s=m.newLayers(),tracks=[{kind:'video',duration:3},{kind:'audio',duration:5}];
+const t={asset:1,at:1,start:.5,end:3,volume:.8,fade:1,position:'tr',size:.3};s.tracks.audio1=t;
+assert(m.layersValid(s,i=>tracks[i]));assert.equal(m.trackAt(t,.9),null);assert.equal(m.trackAt(t,1.5),1);assert.equal(m.trackGain(t,1.5),.4);assert.equal(m.trackAt(t,3.5),null);
+const copy=m.copyLayers(s);copy.tracks.audio1.at=4;assert.equal(s.tracks.audio1.at,1);
+assert(!m.layersValid({...s,tracks:{...s.tracks,overlay:t}},i=>tracks[i]));assert(!m.trackValid({...t,end:6},5,'audio1'));assert(!m.extClipValid({transitionLength:100}));
+const cues=m.srtParse('1\r\n00:00:00,500 --> 00:00:02,000\r\nOlá!\r\n\r\n2\r\n00:00:02,000 --> 00:00:03,000\r\nMundo');
+assert.equal(m.cueText(cues,.49),'');assert.equal(m.cueText(cues,.5),'Olá!');assert.equal(m.cueText(cues,2),'Mundo');assert.deepEqual(m.srtParse(m.srtExport(cues)),cues);assert.throws(()=>m.srtParse('1\n00:00:05,000 --> 00:00:02,000\nInvalid'));
+assert.equal(m.transitionProgress({start:0,end:2,speed:2,transition:'wipe',transitionLength:.5},.5,true),.5);assert.equal(m.transitionProgress({start:0,end:1,transition:'dip'},0,false),1);
+assert(m.isExtended(s,[]));assert(!m.isExtended(m.newLayers(),[{}]));
+console.log('PASS multi-track validation, cue timing/SRT, fade/transition timing and immutable history');

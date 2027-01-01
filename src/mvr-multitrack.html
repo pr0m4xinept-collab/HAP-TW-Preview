@@ -1,0 +1,22 @@
+<div id="edLayers" class="ed-workspace-section">
+  <h3>Faixas de edição</h3>
+  <p class="ed-layer-help">Os tempos são relativos ao início da sequência. A duração é definida pela faixa de vídeo principal; os restantes elementos são cortados no fim da sequência.</p>
+  <div id="edLayerTimeline" class="ed-layer-timeline" aria-label="Linha temporal de múltiplas faixas" data-mvr-i18n-ignore></div>
+  <details id="edOverlayPanel"><summary>Vídeo sobreposto · imagem na imagem</summary>
+    <div class="ed-layer-tools"><label>Importar vídeo sobreposto <input id="edOverlayFile" type="file" accept="video/*"></label>
+    <output id="edOverlayName" data-mvr-i18n-ignore>—</output>
+    <div class="ed-layer-fields"><label>Início na sequência (s)<input id="edOverlayAt" type="number" min="0" max="1800" step=".1"></label><label>Entrada na fonte (s)<input id="edOverlayIn" type="number" min="0" step=".1"></label><label>Saída da fonte (s)<input id="edOverlayOut" type="number" min="0" step=".1"></label><label>Posição<select id="edOverlayPos"><option value="tl">Superior esquerda</option><option value="tr">Superior direita</option><option value="bl">Inferior esquerda</option><option value="br">Inferior direita</option></select></label><label>Largura (%)<input id="edOverlaySize" type="number" min="15" max="50" step="5"></label></div>
+    <div class="edrow"><button id="edOverlayApply" type="button">Aplicar faixa</button><button id="edOverlayRemove" type="button">Remover faixa</button></div><small>O vídeo sobreposto não tem som. Importa o áudio separadamente se necessário.</small></div>
+  </details>
+  <details id="edAudioPanel"><summary>Misturador · duas faixas de áudio</summary>
+    <div class="ed-layer-tools" id="edAudioTracks"></div>
+    <div class="ed-layer-tools"><h4>Mistura final</h4><div class="ed-layer-fields"><label>Volume geral (%)<input id="edMixMaster" type="number" min="0" max="100" step="5" value="100"></label><label>Graves (dB)<input id="edMixLow" type="number" min="-12" max="12" value="0"></label><label>Agudos (dB)<input id="edMixHigh" type="number" min="-12" max="12" value="0"></label><label><input id="edMixCompress" type="checkbox"> Compressor de picos</label></div><button id="edMixApply" type="button">Aplicar mistura</button><small>Equalização e compressão aplicadas na exportação. A pré-visualização usa os volumes e as entradas/saídas graduais.</small></div>
+  </details>
+  <details id="edCaptionPanel"><summary>Legendas temporizadas</summary>
+    <div class="ed-layer-tools"><label>Texto da legenda<textarea id="edCueText" rows="2" maxlength="240" placeholder="Escreve a legenda"></textarea></label><div class="ed-layer-fields"><label>Início (s)<input id="edCueStart" type="number" min="0" max="1800" step=".1" value="0"></label><label>Fim (s)<input id="edCueEnd" type="number" min="0" max="1800" step=".1" value="2"></label></div>
+    <div class="edrow"><button id="edCueCursor" type="button">Usar posição atual</button><button id="edCueAdd" type="button">Adicionar legenda</button><button id="edCueUpdate" type="button" disabled>Atualizar legenda</button><button id="edCueRemove" type="button" disabled>Remover legenda</button></div>
+    <label>Legendas<select id="edCueList" size="4" data-mvr-i18n-ignore></select></label>
+    <div class="ed-layer-fields"><label>Cor da legenda<input id="edCaptionColor" type="color" value="#ffffff"></label><label>Fundo<input id="edCaptionBg" type="color" value="#000000"></label><label>Opacidade (%)<input id="edCaptionOpacity" type="number" min="0" max="100" step="5" value="80"></label><label>Tamanho (%)<input id="edCaptionSize" type="number" min="3" max="7" step=".5" value="4.5"></label><label>Posição<select id="edCaptionPos"><option value="bottom">Em baixo</option><option value="top">Em cima</option></select></label></div><button id="edCaptionApply" type="button">Aplicar estilo das legendas</button>
+    <div class="edrow"><label>Importar SRT<input id="edSrtFile" type="file" accept=".srt,text/plain"></label><button id="edSrtSave" type="button">Descarregar SRT</button></div><small>As legendas são impressas no vídeo. Podes também guardar o SRT como ficheiro separado.</small></div>
+  </details>
+</div>

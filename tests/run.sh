@@ -23,6 +23,8 @@ node tests/map-touch.test.cjs
 node tests/map-performance.test.cjs
 node tests/mvr-effects.test.cjs
 node tests/mvr-project.test.cjs
+node tests/mvr-multitrack.test.cjs
+node tests/mvr-long-recording.test.cjs
 node --check tampermonkey/HAP_Tactical_Suite_RC14_Private_Launcher.user.js
 python tests/backup-test.py
 python tests/restore-test.py

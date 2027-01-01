@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const s=fs.readFileSync(__dirname+'/../src/mvr-long-recording.js','utf8');
+const f=s.match(/function longCheckpointDue[^\n]+/)[0];const ctx=vm.createContext({});vm.runInContext(f,ctx);
+const due=ctx.longCheckpointDue;
+assert.equal(due(14000,0,0,1000),false);
+assert.equal(due(15001,0,0,1000),true);
+assert.equal(due(16000,0,15001,1000),false);
+assert.equal(due(24000,0,0,10000),false);
+assert.equal(due(25001,0,0,10000),true);
+assert.equal(due(26000,25000,0,10000),false);
+console.log('PASS delayed-chunk checkpoint rate limit, fresh-data reset and stable interval thresholds');

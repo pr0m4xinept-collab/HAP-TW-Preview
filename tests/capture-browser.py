@@ -35,6 +35,7 @@ def main(executable):
             page.evaluate("window.__captureTrack.dispatchEvent(new Event('unmute'))")
             if mode=='dynamic': expect(page.locator('#engine')).to_contain_text('canvas')
             page.wait_for_timeout(1800)
+            expect(page.locator('#longHealth')).to_contain_text('pedidos adicionais')
             page.locator('#stop').click()
             expect(page.locator('#state')).to_have_attribute('data-state','idle',timeout=30000)
             expect(page.locator('#resultVideo')).to_be_visible(timeout=30000)

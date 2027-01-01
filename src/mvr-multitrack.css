@@ -1,0 +1,19 @@
+#mvrEditor .ed-layer-help,#mvrEditor .ed-layer-tools small{color:var(--hap-muted);font-size:12px;line-height:1.45}
+#mvrEditor .ed-layer-timeline{display:grid;gap:4px;padding:8px;background:var(--hap-well);border:1px solid var(--hap-line);border-radius:8px;min-width:0;margin:8px 0}
+#mvrEditor .ed-lane{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:6px;min-width:0}
+#mvrEditor .ed-lane strong{font-size:11px;color:var(--hap-text);overflow-wrap:anywhere}
+#mvrEditor .ed-lane-bar{position:relative;min-width:0;height:27px;background:var(--hap-panel);border:1px solid var(--hap-line);border-radius:4px;overflow:hidden}
+#mvrEditor .ed-lane-piece{position:absolute;height:100%;top:0;background:var(--hap-accent);color:var(--hap-on-accent);border:1px solid var(--hap-line);font-size:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:3px;box-sizing:border-box}
+#mvrEditor .ed-lane[data-kind="audio"] .ed-lane-piece{background:var(--hap-raised);color:var(--hap-text);border-color:var(--hap-accent)}
+#mvrEditor .ed-lane[data-kind="caption"] .ed-lane-piece{background:var(--hap-panel);color:var(--hap-text);border-color:var(--hap-accent)}
+#mvrEditor .ed-layer-tools{padding:9px;display:grid;gap:8px;min-width:0}
+#mvrEditor .ed-layer-tools h4{margin:0;color:var(--hap-text)}
+#mvrEditor .ed-layer-tools output{font-size:12px;overflow-wrap:anywhere;color:var(--hap-text)}
+#mvrEditor .ed-layer-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:7px;min-width:0}
+#mvrEditor .ed-layer-fields label{min-width:0;display:grid;gap:4px}
+#mvrEditor .ed-layer-fields input:not([type=checkbox]),#mvrEditor .ed-layer-fields select{width:100%;min-width:0;box-sizing:border-box}
+#mvrEditor #edCueList{height:auto;min-height:90px;max-width:100%;width:100%}
+#mvrEditor #edLayers details{margin-top:7px;border:1px solid var(--hap-line);border-radius:6px;background:var(--hap-panel)}
+#mvrEditor #edLayers summary{cursor:pointer;padding:9px;color:var(--hap-text);font-weight:600}
+#mvrEditor #edLayers input[type=file]{max-width:100%}
+@media(max-width:700px){#mvrEditor .ed-lane{grid-template-columns:60px minmax(0,1fr)}#mvrEditor #edLayers button{min-height:44px}}

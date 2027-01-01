@@ -20,7 +20,7 @@ def main(executable):
         page.goto(origin+'/index.html',wait_until='domcontentloaded',timeout=60000)
         page.wait_for_selector('#hap95RecLaunch',state='attached',timeout=30000)
         assert page.locator('#hap95RecPanel').count()==0
-        assert 'RC14 FIX16 MVR Unified Preview' in page.title()
+        assert 'RC14 FIX17 MVR Unified Preview' in page.title()
         expect(page.locator('#hapNav nav')).to_be_visible()
         page.locator('#hapModuleFinder').click()
         expect(page.locator('#hapModuleDialog')).to_be_visible()
@@ -36,8 +36,8 @@ def main(executable):
         with context.expect_page(timeout=15000) as opened:
             page.locator('#hap95RecLaunch').click()
         rec=opened.value;rec.on('pageerror',lambda e:errors.append(str(e)))
-        rec.wait_for_url(origin+'/recorder.html?v=RC14-Unified-FIX16',wait_until='domcontentloaded',timeout=30000)
-        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX16'
+        rec.wait_for_url(origin+'/recorder.html?v=RC14-Unified-FIX17',wait_until='domcontentloaded',timeout=30000)
+        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX17'
         assert 'V3.35' in rec.title()
         expect(rec.locator('#captureType')).to_be_attached()
         assert rec.locator('#captureType option').evaluate_all('(xs)=>xs.map(x=>x.value)')==['monitor','window','browser']
@@ -54,7 +54,7 @@ def main(executable):
         assert rec.locator('.hap-shell-monogram').get_attribute('src')==page.locator('.hap-shell-monogram').get_attribute('src')
         expect(page.locator('#hapFooterCredits')).to_be_visible()
         expect(rec.locator('#hapMvrCredits')).to_be_visible()
-        assert rec.locator('#hapMvrCredits').get_attribute('href')==origin+'/?v=RC14-Unified-FIX16#hap-credits'
+        assert rec.locator('#hapMvrCredits').get_attribute('href')==origin+'/?v=RC14-Unified-FIX17#hap-credits'
         # Repeated module navigation must retain both page instances and unsaved editor inputs.
         rec.locator('#recordingLabel').fill('unsaved recorder input')
         page.evaluate("window.__pairTest = 'Suite retained'")
@@ -77,10 +77,10 @@ def main(executable):
         assert not rec.locator('#mvrTheme').is_visible()
         assert rec.locator('#hapShellAppearance').get_attribute('target')=='hap-suite:/'
         assert rec.locator('#hapShellSuite').get_attribute('target')=='hap-suite:/'
-        assert rec.locator('#hapShellSuite').get_attribute('href')==origin+'/?v=RC14-Unified-FIX16'
-        assert rec.locator('#hapShellAppearance').get_attribute('href')==origin+'/?v=RC14-Unified-FIX16#hap-appearance'
+        assert rec.locator('#hapShellSuite').get_attribute('href')==origin+'/?v=RC14-Unified-FIX17'
+        assert rec.locator('#hapShellAppearance').get_attribute('href')==origin+'/?v=RC14-Unified-FIX17#hap-appearance'
         assert page.locator('#hap-suite-shell #hap95RecLaunch').count()==1
-        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX16'
+        assert rec.url==origin+'/recorder.html?v=RC14-Unified-FIX17'
         page.locator('#hapShellAppearance').click()
         expect(page.locator('#hapGlobalTheme')).to_be_visible()
         expect(page.locator('#hapShellAppearance')).to_be_hidden()
