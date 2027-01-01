@@ -3,6 +3,7 @@ Public preview only. Login is not enabled. The original Main and A107 are untouc
 
 This candidate replaces the previous Preview artifacts with the generated RC14 Unified Suite/MVR build. Existing maps, markings, settings, saved profiles, projects and recordings remain client-side and are not migrated or deleted by the release.
 
+FIX22: village hover now renders all available village, player and tribe intelligence rows instead of the former four-line compact summary. The hover card is bounded and scrollable when the viewport requires it, resets its scroll position when the selected village changes, and keeps the existing details drawer for actions and complete history.
 FIX21: the map separates navigation, search/filter, advanced-tools and data-status zones with semantic labels and theme-aware contrast. Primary map actions stay in a predictable horizontal strip on narrow/touch layouts; canvas, marker colours, diplomacy semantics, drawings and storage handlers are unchanged.
 FIX20: village hover is a compact glance card and a deliberate click opens the existing details drawer on desktop/mobile. Full evidence, provenance, source dates, manual records, marking controls and game links remain in the drawer; unsupported facts are omitted rather than guessed.
 FIX19: the map shows signed point growth and points/day only for compatible official snapshots; repeated unchanged readings are labeled as no observed growth, never as offline status. Attack/login times remain unavailable unless a verified report is imported.
