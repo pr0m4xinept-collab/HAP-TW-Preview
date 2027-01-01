@@ -28,21 +28,35 @@ function projectManifest(m){
 function clearProjectLink(){
  if(projectURL)URL.revokeObjectURL(projectURL);projectURL=null;const a=E('edProjectDownload');a.hidden=true;a.removeAttribute('href');
 }
+// A stable snapshot of primitives and immutable Blob references; safe to pack while editing.
+function projectSnapshot(){
+ const used=[...new Set(clips.map(c=>c.asset))];
+ if(!used.length||used.some(a=>!(a.file instanceof Blob)))throw Error('Um vídeo original não está disponível. Importa-o novamente.');
+ if(used.reduce((n,a)=>n+a.file.size,0)>MVR_PROJECT_LIMIT)throw Error('Projeto acima do limite de 512 MB. Divide-o em partes.');
+ return {used,clips:clips.map(c=>({asset:used.indexOf(c.asset),start:c.start,end:c.end,volume:c.volume??1,speed:c.speed??1,...mvrFx(c)})),index,config:Object.fromEntries(projectConfigIds.map(id=>[id,E(id).value])),mute:E('edMute').checked};
+}
+const projectDigestCache=new WeakMap();
+async function projectPack(snapshot,feedback=()=>{}){
+ const {used}=snapshot,records=[];
+ for(const a of used){
+  feedback('A verificar os vídeos originais…');
+  let hash=projectDigestCache.get(a.file);
+  if(!hash){hash=await projectDigest(a.file);projectDigestCache.set(a.file,hash);}
+  records.push({name:a.name.slice(0,200),type:a.file.type.split(';')[0]||'application/octet-stream',bytes:a.file.size,duration:a.duration,hash});
+ }
+ const m={format:'mvr-project-v2',assets:records,clips:snapshot.clips,index:snapshot.index,config:snapshot.config,mute:snapshot.mute};
+ projectManifest(m);
+ const bytes=new TextEncoder().encode(JSON.stringify(m));if(bytes.length>MVR_PROJECT_HEADER)throw Error('Projeto demasiado complexo.');
+ const size=new Uint8Array(4);new DataView(size.buffer).setUint32(0,bytes.length,false);
+ const headerHash=await crypto.subtle.digest('SHA-256',bytes);
+ return new Blob([MVR_PROJECT_MAGIC,size,headerHash,bytes,...used.map(a=>a.file)],{type:'application/octet-stream'});
+}
 async function saveProject(){
  if(working||!clips.length)return;
- const used=[...new Set(clips.map(c=>c.asset))];
- if(used.some(a=>!(a.file instanceof Blob)))return status('Um vídeo original não está disponível. Importa-o novamente.');
- if(used.reduce((n,a)=>n+a.file.size,0)>MVR_PROJECT_LIMIT)return status('Projeto acima do limite de 512 MB. Divide-o em partes.');
+ let snapshot;try{snapshot=projectSnapshot();}catch(e){return status(e.message);}
  working=true;render(false);
  try{
-  const records=[];
-  for(const a of used){status('A verificar os vídeos originais…');records.push({name:a.name.slice(0,200),type:a.file.type.split(';')[0]||'application/octet-stream',bytes:a.file.size,duration:a.duration,hash:await projectDigest(a.file)});}
-  const m={format:'mvr-project-v2',assets:records,clips:clips.map(c=>({asset:used.indexOf(c.asset),start:c.start,end:c.end,volume:c.volume??1,speed:c.speed??1,...mvrFx(c)})),index,config:Object.fromEntries(projectConfigIds.map(id=>[id,E(id).value])),mute:E('edMute').checked};
-  projectManifest(m);
-  const bytes=new TextEncoder().encode(JSON.stringify(m));if(bytes.length>MVR_PROJECT_HEADER)throw Error('Projeto demasiado complexo.');
-  const size=new Uint8Array(4);new DataView(size.buffer).setUint32(0,bytes.length,false);
-  const headerHash=await crypto.subtle.digest('SHA-256',bytes);
-  const blob=new Blob([MVR_PROJECT_MAGIC,size,headerHash,bytes,...used.map(a=>a.file)],{type:'application/octet-stream'});
+  const blob=await projectPack(snapshot,status);
   clearProjectLink();projectURL=URL.createObjectURL(blob);const a=E('edProjectDownload');a.href=projectURL;a.download='MVR-Projeto-'+Date.now()+'.mvrproject';a.hidden=false;
   status('Projeto preparado. Descarrega a cópia e conserva-a em privado.');
  }catch(e){status(e.message||'Não foi possível preparar o projeto.');}
@@ -75,7 +89,7 @@ async function restoreProject(file){
   for(const id of projectConfigIds)E(id).value=m.config[id];E('edMute').checked=m.mute;
   if(outURL)URL.revokeObjectURL(outURL);outURL=null;E('edDownload').hidden=true;E('edDownload').removeAttribute('href');
   clearProjectLink();status('Projeto verificado e recuperado.');
-  render();
+  render();return true;
  }catch(e){status('Não foi possível abrir o projeto: '+(e.message||'erro de leitura')+' · sequência atual preservada.');}
  finally{for(const a of pending)URL.revokeObjectURL(a.url);working=false;E('edProjectFile').value='';render(false);}
 }

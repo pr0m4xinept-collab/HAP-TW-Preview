@@ -31,7 +31,8 @@ def upgraded_recorder():
     raw=runpy.run_path(str(root/'tools/editor-safety-upgrade.py'))['upgrade'](raw)
     raw=runpy.run_path(str(root/'tools/editor-continuity-upgrade.py'))['upgrade'](raw)
     raw=runpy.run_path(str(root/'tools/editor-pro-upgrade.py'))['upgrade'](raw)
-    return runpy.run_path(str(root/'tools/workspace-upgrade.py'))['recorder'](raw)
+    raw=runpy.run_path(str(root/'tools/workspace-upgrade.py'))['recorder'](raw)
+    return runpy.run_path(str(root/'tools/studio-upgrade.py'))['upgrade'](raw)
 def config():
     parser=RecorderCatalog();parser.feed(upgraded_recorder())
     en=json.loads((root/'modules/mvr/i18n-en.json').read_text())
@@ -42,7 +43,7 @@ def js(obj):
     return json.dumps(obj,ensure_ascii=True,separators=(',',':')).replace('</','<\\/')
 def appearance_assets():
     raw=original_recorder_bytes().decode('utf-8')
-    css=(root/'src/shared-appearance.css').read_text()+'\n'+(root/'src/mobile-layout.css').read_text()+'\n'+(root/'src/mvr-editor-pro.css').read_text()+'\n'+(root/'src/workspace-polish.css').read_text()
+    css=(root/'src/shared-appearance.css').read_text()+'\n'+(root/'src/mobile-layout.css').read_text()+'\n'+(root/'src/mvr-editor-pro.css').read_text()+'\n'+(root/'src/workspace-polish.css').read_text()+'\n'+(root/'src/mvr-studio.css').read_text()
     palettes=json.loads((root/'modules/mvr/appearance.json').read_text())
     # Reuse the original MVR wallpaper art and styles, not a second approximation.
     start=raw.index('/* MVR original procedural wallpaper collection;')
@@ -128,11 +129,11 @@ if __name__=='__main__':
     # Release badge is presentation only; storage keys and settings are unchanged.
     old='V2.00-A.113 RC13 FIX6 · Tactical Board · 2026</title>'
     assert html.count(old)==1
-    html=html.replace(old,'V2.00-A.113 RC14 FIX15 MVR Unified Preview · Tactical Board · 2026</title>',1)
+    html=html.replace(old,'V2.00-A.113 RC14 FIX16 MVR Unified Preview · Tactical Board · 2026</title>',1)
     old='V2.00-A.113 · 2026</small>'
     assert html.count(old)==1
-    html=html.replace(old,'V2.00-A.113 RC14 FIX15 MVR Unified Preview · 2026</small>',1)
-    html=html.replace('Backup integral · A.113 RC13</summary>','Backup integral · A.113 RC14 FIX15 MVR</summary>',1)
+    html=html.replace(old,'V2.00-A.113 RC14 FIX16 MVR Unified Preview · 2026</small>',1)
+    html=html.replace('Backup integral · A.113 RC13</summary>','Backup integral · A.113 RC14 FIX16 MVR</summary>',1)
     (out/'index.html').write_text(html,encoding='utf-8')
     (out/'recorder.html').write_bytes(recorder_bytes())
     print('PASS generated isolated GitHub Pages candidate; no deployment')

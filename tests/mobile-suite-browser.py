@@ -102,6 +102,8 @@ def main(executable):
         assert dims==[480,854],dims
         rec.locator('#edProjectSave').tap()
         expect(rec.locator('#edProjectDownload')).to_be_visible(timeout=20000)
+        expect(rec.locator('#edRecoveryOn')).not_to_be_checked()
+        assert rec.locator('#edStudioPreviewPane').bounding_box()['y']<rec.locator('#edStudioWorkPane').bounding_box()['y']
         check(rec,'MVR editor result')
         rec.locator('#edClose').tap()
         rec.locator('#mvrMobileAudio').tap()

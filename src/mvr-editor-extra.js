@@ -13,7 +13,7 @@ function renderExtras(){
  const signature=JSON.stringify(clips.map(x=>[x.asset.name,x.start,x.end,x.speed??1]));
  if(timeline.dataset.signature!==signature){timeline.dataset.signature=signature;timeline.replaceChildren(...clips.map((x,i)=>{
   const b=document.createElement('button');b.type='button';b.disabled=working;b.draggable=!working;b.dataset.index=i;b.setAttribute('aria-pressed',String(i===index));
-  b.textContent=(i+1)+' · '+timeLabel((x.end-x.start)/(x.speed??1));b.title=x.asset.name+' · '+x.start.toFixed(2)+'–'+x.end.toFixed(2)+' s · Arrastar para reordenar';
+  const heading=document.createElement('span'),name=document.createElement('span');heading.textContent=(i+1)+' · '+timeLabel((x.end-x.start)/(x.speed??1));name.className='ed-clip-name';name.textContent=x.asset.name;b.append(heading,name);b.setAttribute('aria-label',heading.textContent+' · '+x.asset.name);b.title=x.asset.name+' · '+x.start.toFixed(2)+'–'+x.end.toFixed(2)+' s · Arrastar para reordenar';
   b.style.flexGrow=String(Math.max(.05,(x.end-x.start)/(x.speed??1)));b.onclick=()=>{index=i;render();};return b;
  }));}
  for(const [i,b] of Array.from(timeline.children).entries()){b.disabled=working;b.draggable=!working;b.setAttribute('aria-pressed',String(i===index));}

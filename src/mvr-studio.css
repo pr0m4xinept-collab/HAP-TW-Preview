@@ -1,0 +1,47 @@
+/* Studio workspace: a persistent, legible preview on larger screens, natural flow on phones. */
+html[data-hap-theme] #mvrEditor.ed-studio{width:min(1360px,96vw);max-width:96vw;box-sizing:border-box;max-height:94dvh;padding:18px;border-radius:12px}
+#mvrEditor .ed-studio-header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--hap-line);margin-bottom:14px;padding-bottom:10px;background:var(--hap-panel)}
+#mvrEditor .ed-studio-header h2{margin:0;color:var(--hap-text);font-size:clamp(18px,2.1vw,25px);line-height:1.25}
+#mvrEditor .ed-studio-header p{margin:4px 0;color:var(--hap-muted);font-size:12px}
+#mvrEditor .ed-studio-header .edrow{margin:0;min-width:0}
+#mvrEditor .ed-studio-header label{min-width:0;max-width:100%;flex-wrap:wrap}
+#mvrEditor .ed-studio-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+#mvrEditor #edStudioPreviewPane{min-width:0;padding:12px;border:1px solid var(--hap-line);border-radius:10px;background:var(--hap-well);color:var(--hap-text)}
+#mvrEditor #edStudioWorkPane{min-width:0;max-width:100%}
+#mvrEditor .ed-studio-caption{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
+#mvrEditor .ed-studio-caption>div{min-width:0;display:grid;gap:4px}
+#mvrEditor #edStudioClipName{overflow-wrap:anywhere;font-size:14px}
+#mvrEditor #edStudioClipMeta,#mvrEditor .ed-studio-transport small{color:var(--hap-muted);font-variant-numeric:tabular-nums}
+#mvrEditor #edPreview{display:block;width:100%;min-height:110px;max-height:37dvh;object-fit:contain;border-radius:6px;aspect-ratio:16/9}
+#mvrEditor #edStudioPreviewPane:has(#edProPreview:not([hidden])) #edPreview{max-height:25dvh;aspect-ratio:auto}
+#mvrEditor #edFxCanvas{max-height:25dvh}
+#mvrEditor .ed-studio-transport{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#mvrEditor .ed-studio-transport button{min-width:48px;min-height:40px}
+#mvrEditor #edStudioStatus{color:var(--hap-text);font-size:12px;line-height:1.45;overflow-wrap:anywhere;margin:8px 0 0}
+#mvrEditor .ed-workspace-nav{margin:0 0 10px}
+#mvrEditor .ed-workspace-section{padding:12px}
+#mvrEditor .ed-recovery{border-top:1px solid var(--hap-line);padding-top:12px;min-width:0}
+#mvrEditor .ed-recovery h4{margin:0 0 9px;color:var(--hap-text)}
+#mvrEditor .ed-recovery :is(p,output){font-size:12px;line-height:1.5;overflow-wrap:anywhere;color:var(--hap-muted)}
+#mvrEditor .ed-recovery button{min-height:40px}
+#mvrEditor .ed-track-scale{display:flex;align-items:center;gap:6px;font-size:12px;margin:6px 0;color:var(--hap-muted)}
+#mvrEditor .ed-track-scale select{width:auto;min-height:32px!important}
+#mvrEditor #edTimeline button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;overflow:hidden;min-width:92px;max-width:320px;min-height:52px;padding:7px;gap:3px;white-space:normal}
+#mvrEditor #edTimeline[data-scale="2"] button{min-width:164px;max-width:400px}
+#mvrEditor #edTimeline[data-scale="4"] button{min-width:260px;max-width:520px}
+#mvrEditor #edTimeline button .ed-clip-name{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:400}
+html[data-hap-theme] #mvrEditor #edExport:not(:disabled){background:var(--hap-accent)!important;color:var(--hap-on-accent)!important;border-color:var(--hap-accent)!important;font-weight:700}
+@media(min-width:1000px) and (min-height:620px) and (pointer:fine){
+ #mvrEditor .ed-studio-grid{grid-template-columns:minmax(0,43fr) minmax(0,57fr)}
+ #mvrEditor #edStudioPreviewPane{position:sticky;top:0;max-height:calc(94dvh - 40px);overflow:auto;overscroll-behavior:contain}
+}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ html[data-hap-theme] #mvrEditor.ed-studio{padding:10px!important;max-width:calc(100vw - 12px)}
+ #mvrEditor #edStudioPreviewPane{padding:8px}
+ #mvrEditor #edPreview{max-height:29dvh}
+ #mvrEditor .ed-studio-transport button{min-height:44px}
+ #mvrEditor .ed-track-scale{flex-wrap:wrap}
+ #mvrEditor .ed-recovery label{display:flex;min-height:44px;align-items:center}
+ #mvrEditor .ed-studio-header .edrow{width:100%}
+ #mvrEditor .ed-workspace-section{padding:8px}
+}
