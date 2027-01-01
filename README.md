@@ -1,7 +1,7 @@
-# HAP TW Preview — A.113 RC13 FIX2
+# HAP TW Preview — A.113 RC14 Unified
 
-Em Perfil, indica o mundo e o ID público do jogador. Atualizar mapa guarda uma cópia local antes da consulta. O padrão dourado identifica as aldeias desse ID nos dados carregados. A referência manual é independente. Se reiniciaste, usa Corrigir posição. A publicação do mundo pode demorar a refletir alterações.
+Preview pública para validação do TW HAP Tactical Suite e do MVR. A107 oficial/main não é alterada por este repositório.
 
-Mantém um backup integral fora do navegador. A cópia do mapa anterior contém apenas dados públicos.
+A candidata atual inclui melhorias incrementais no mapa (hierarquia de controlos, contraste, fluxo hover→detalhes e acessibilidade), correções dos cálculos Snipe/Backtime, layout móvel e o MVR/editor unificado. Os dados estratégicos continuam a ser locais/importados pelo jogador; não há login no jogo nem envio automático de comandos.
 
-RC13 preservada em backup/A113-RC13-Tactical-Board. A107 oficial inalterada.
+Antes de testar, faz um Backup integral no próprio aplicativo. A captura física e o comportamento em dispositivos reais ainda precisam de validação no equipamento do utilizador.
