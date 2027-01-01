@@ -16,13 +16,32 @@ function hapIntelAgeText(){
  const m=pub.minutes;
  return hapIntelT('há ','')+(m<60?m+' min':m<1440?Math.floor(m/60)+' h '+m%60+' min':Math.floor(m/1440)+' d '+Math.floor(m%1440/60)+' h')+hapIntelT('',' ago');
 }
+function hapIntelDuration(ms){
+ const minutes=Math.max(0,Math.floor(ms/60000));
+ return minutes<60?minutes+' min':minutes<1440?Math.floor(minutes/60)+' h '+minutes%60+' min':Math.floor(minutes/1440)+' d '+Math.floor(minutes%1440/60)+' h';
+}
+function hapIntelGrowthText(row,k){
+ const g=hapIntelGrowth(row,i23State?.times?.[k]);
+ if(!g)return null;
+ if(g.kind==='change'){
+  const rate=Number.isFinite(g.perDay)?g.perDay.toFixed(1):'0.0';
+  return (g.delta>0?'+':'')+fmt(g.delta)+' '+hapIntelT('pontos','points')+' · '+rate+' '+hapIntelT('pontos/dia','points/day')+' · '+hapIntelDate(g.from)+' → '+hapIntelDate(g.to);
+ }
+ return hapIntelT('Sem crescimento observado durante ','No growth observed for ')+hapIntelDuration(g.span)+' · '+g.readings+' '+hapIntelT('leituras','readings');
+}
 function hapIntelRows(v,compact=false){
  const tr=hapIntelT, rows=[],p=data?.pm.get(v.player),t=data?.tm.get(v.ally);
- const delta=hapIntelPointChange(hapIntelHistoryRow('v',v.id),i23State?.times.v);
- if(delta) rows.push([tr('Variação de pontos observada','Observed point change'),(delta.delta>0?'+':'')+fmt(delta.delta)+' · '+hapIntelDate(delta.from)+' → '+hapIntelDate(delta.to)]);
+ const villageGrowth=hapIntelGrowthText(hapIntelHistoryRow('v',v.id),'v');
+ if(villageGrowth)rows.push([tr('Crescimento da aldeia','Village growth'),villageGrowth]);
  if(p){
   rows.push([tr('Jogador','Player'),[p.rank>0?'#'+fmt(p.rank):null,fmt(p.points)+tr(' pts',' pts'),fmt(p.villages)+tr(' aldeia(s)',' village(s)')].filter(Boolean).join(' · ')]);
-  if(t)rows.push([tr('Tribo','Tribe'),[t.rank>0?'#'+fmt(t.rank):null,fmt(t.members)+tr(' membros',' members'),fmt(t.reportedVillages)+tr(' aldeias',' villages')].filter(Boolean).join(' · ')]);
+  const playerGrowth=hapIntelGrowthText(hapIntelHistoryRow('p',v.player),'p');
+  if(playerGrowth)rows.push([tr('Crescimento do jogador','Player growth'),playerGrowth]);
+  if(t){
+   rows.push([tr('Tribo','Tribe'),[t.rank>0?'#'+fmt(t.rank):null,fmt(t.members)+tr(' membros',' members'),fmt(t.reportedVillages)+tr(' aldeias',' villages')].filter(Boolean).join(' · ')]);
+   const tribeGrowth=hapIntelGrowthText(hapIntelHistoryRow('t',v.ally),'t');
+   if(tribeGrowth)rows.push([tr('Crescimento da tribo','Tribe growth'),tribeGrowth]);
+  }
   const scores=hapIntelScores(militaryPrevious,publishedSnapshot?.raw,stamp,p.id);
   if(scores.length)rows.push([tr('Pontuação militar do jogador','Player military score'),scores.map(([k,n])=>k.toUpperCase()+' '+fmt(n)).join(' · ')]);
  }

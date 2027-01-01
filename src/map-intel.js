@@ -11,6 +11,17 @@ function hapIntelPointChange(row,endpoint){
  const [from,to,delta]=row.slice(12,15);
  return Number.isSafeInteger(from)&&Number.isSafeInteger(to)&&from>0&&to>from&&to<=endpoint&&Number.isSafeInteger(delta)&&delta!==0?{from,to,delta}:null;
 }
+function hapIntelGrowth(row,endpoint){
+ if(!row||!Number.isSafeInteger(endpoint)||endpoint<=0)return null;
+ const change=hapIntelPointChange(row,endpoint);
+ if(change){
+  const span=change.to-change.from;
+  if(span>0)return {kind:'change',...change,span,perDay:change.delta*86400000/span};
+ }
+ const from=Number.isSafeInteger(row[10])?row[10]:row[4];
+ const readings=Number.isSafeInteger(row[11])?row[11]:0;
+ return from>0&&from<=endpoint&&readings>=2?{kind:'flat',from,until:endpoint,readings,span:endpoint-from}:null;
+}
 function hapIntelScores(snapshot,raw,time,id){
  if(!id||snapshot?.time!==time)return [];
  return ['oda','odd','ods'].flatMap(k=>{

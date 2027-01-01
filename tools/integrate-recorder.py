@@ -130,11 +130,11 @@ if __name__=='__main__':
     # Release badge is presentation only; storage keys and settings are unchanged.
     old='V2.00-A.113 RC13 FIX6 · Tactical Board · 2026</title>'
     assert html.count(old)==1
-    html=html.replace(old,'V2.00-A.113 RC14 FIX18 MVR Unified Preview · Tactical Board · 2026</title>',1)
+    html=html.replace(old,'V2.00-A.113 RC14 FIX19 MVR Unified Preview · Tactical Board · 2026</title>',1)
     old='V2.00-A.113 · 2026</small>'
     assert html.count(old)==1
-    html=html.replace(old,'V2.00-A.113 RC14 FIX18 MVR Unified Preview · 2026</small>',1)
-    html=html.replace('Backup integral · A.113 RC13</summary>','Backup integral · A.113 RC14 FIX18 MVR</summary>',1)
+    html=html.replace(old,'V2.00-A.113 RC14 FIX19 MVR Unified Preview · 2026</small>',1)
+    html=html.replace('Backup integral · A.113 RC13</summary>','Backup integral · A.113 RC14 FIX19 MVR</summary>',1)
     (out/'index.html').write_text(html,encoding='utf-8')
     (out/'recorder.html').write_bytes(recorder_bytes())
     print('PASS generated isolated GitHub Pages candidate; no deployment')
