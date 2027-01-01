@@ -47,6 +47,7 @@
  const shortcut=(id,pt,en,fn)=>{const a=make('button');a.id=id;a.type='button';a.setAttribute('data-hap27-ignore','1');a.onclick=fn;a.dataset.mobilePt=pt;a.dataset.mobileEn=en;bar.append(a);return a;};
  bar.append(b);shortcut('hapMobileHome','Minha aldeia','My village',()=>a83Home.click());
  shortcut('hapMobileTribes','Tribos','Tribes',()=>a82LeftButton.click());
+ shortcut('hapMobileVillages','Aldeias','Villages',()=>a82PickButton.click());
  const drawButton=shortcut('hapMobileDraw','Desenhar','Draw',()=>document.getElementById('hapRC12Draw')?.click());
  const relation=make('button');relation.id='hapMobileRelations';relation.type='button';relation.onclick=()=>a79AllianceDialog();a82Header.append(relation);
  a82Header.prepend(bar);

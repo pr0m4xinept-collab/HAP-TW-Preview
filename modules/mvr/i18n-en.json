@@ -160,5 +160,13 @@
   "Projeto guardado ou recuperado de um ficheiro.": "Project saved or restored from a file.",
   "Cópia confirmada pelo utilizador.": "Copy confirmed by the user.",
   "Limite de 500 segmentos por projeto.": "Limit of 500 clips per project.",
-  "Nenhum vídeo importado. Verifica o formato ou o limite de ficheiros.": "No video imported. Check the format or file limit."
+  "Nenhum vídeo importado. Verifica o formato ou o limite de ficheiros.": "No video imported. Check the format or file limit.",
+  "Reproduzir sequência": "Play sequence",
+  "Parar pré-visualização": "Stop preview",
+  "Editar vídeo do leitor": "Edit video from player",
+  "Pré-visualização da sequência concluída.": "Sequence preview complete.",
+  "A determinar a duração real da gravação…": "Determining the actual recording duration…",
+  "Não foi possível determinar a duração do vídeo.": "Could not determine the video duration.",
+  "O ficheiro não contém vídeo reconhecido.": "The file has no recognised video track.",
+  "Não existe um vídeo disponível no leitor.": "No video is available in the player."
 }

@@ -94,3 +94,10 @@ Base published FIX11: 1cf54a3afd9727f38446fcf81879eec5524107a1; development a927
 - Suite: underline bounded/rounded numeric input with the actual value used; no formulas changed. Reuse luminance calculation in contrast fallback without changing color thresholds.
 - MVR: unsaved-edit unload protection, explicit saved-file confirmation (preparing a download is not proof of saving), partial/invalid import feedback, project segment limits and hoisted unchanged duration calculation. Recovery restores clean state; import/export remains local; 2000p preserved. Not automatic recovery on mobile OS kill, physical capture still requires device tests.
 - Run all existing and new tests, promote only verified candidate to Preview, compare exact hashes and Pages status.
+
+## FIX13 — PC/mobile end-to-end usability (01/01/2027)
+Base published FIX12: 8210816d378bfc2959f0af8c7bf24a03e3b07648; development f926076e03877492d30ac1c08960c123d4579137. Preserve FIX12 backup; official A107 unchanged.
+- Editor: WebM capture with unspecified initial duration is inspected at EOF; accept only a finite duration confirmed by the browser; recovered projects use the same probe. Source bytes unchanged. Preview the full sequence with speed and gain, stop cleanly when editing or closing. Directly edit a video from the existing result or disk player; hide this action for audio-only files.
+- Export: cancel on hidden tab on both PC and phone rather than risk a silently broken realtime export; keep original project. Independent timeout on stalled segment even if frame callback stops. Original export choices through 2000p retained.
+- Mobile map: directly open individual village selection; a second pointer cannot replace or commit another pointer's annotation draft. Mouse operations, map geometry and storage unchanged.
+- All existing regressions plus actual browser-recording to editor and complete sequence preview, mobile controls; physical hardware and real account still unverified.

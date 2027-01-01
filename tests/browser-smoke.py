@@ -134,6 +134,10 @@ def run(path, executable, private=False):
                 def stroke(name, points):
                     tool(name)
                     page.mouse.move(*points[0]);page.mouse.down()
+                    if 'hapDrawingPointer' in source:
+                        # Simulate an additional touch arriving during the primary stroke.
+                        # It may neither replace the draft nor commit it on release.
+                        frame.locator('#layer').evaluate('''(e)=>{for(const t of ['pointerdown','pointermove','pointerup'])e.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerType:'touch',pointerId:999,isPrimary:false,clientX:5,clientY:5,button:0}));}''')
                     for point in points[1:]:page.mouse.move(*point,steps=6)
                     page.mouse.up()
                 def records():

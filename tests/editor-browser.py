@@ -35,6 +35,10 @@ def main(executable):
         page.locator('#edDuplicate').click();expect(page.locator('#edList option')).to_have_count(2)
         page.locator('#edUndo').click();expect(page.locator('#edList option')).to_have_count(1)
         page.locator('#edRedo').click();expect(page.locator('#edList option')).to_have_count(2)
+        page.locator('#edPlayAll').click()
+        expect(page.locator('#edStopPreview')).to_be_enabled()
+        page.wait_for_function("document.querySelector('#edList').selectedIndex===1",timeout=12000)
+        expect(page.locator('#edStatus')).to_contain_text('sequência concluída',timeout=12000)
         page.locator('#edTimeline button').first.click()
         page.locator('#edClipVolume').evaluate("(e)=>{e.value=35;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}")
         assert page.locator('#edPreview').evaluate('e=>e.volume')==.35

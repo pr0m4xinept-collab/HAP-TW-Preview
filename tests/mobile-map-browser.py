@@ -84,6 +84,9 @@ with sync_playwright() as pw:
     page.set_viewport_size({'width':360,'height':640});check(360,640,240)
     page.set_viewport_size({'width':844,'height':390});check(844,390,145)
     # Primary actions and drawers are accessible without scrolling the whole page.
+    frame.locator('#hapMobileVillages').tap()
+    assert frame.locator('.hm-a83pick').is_visible()
+    frame.locator('#hapMobileVillages').tap()
     frame.locator('#hapMobileTribes').tap()
     assert frame.locator('.hm-a82left').is_visible()
     frame.locator('.hm-a82left .hm-a82drawerhead button').tap()

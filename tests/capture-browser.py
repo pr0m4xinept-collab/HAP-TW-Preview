@@ -47,6 +47,13 @@ def main(executable):
                 return {size:[v.videoWidth,v.videoHeight],pixels};}finally{v.pause();v.remove();}}""")
             assert data['size']==[320,180],(mode,data)
             assert all(p[1]>130 and p[1]>p[0]+50 and p[3]>=250 for p in data['pixels']),(mode,data)
+            page.locator('#edFromResult').click()
+            expect(page.locator('#edList option')).to_have_count(1,timeout=30000)
+            raw_duration=float(page.locator('#edOut').input_value())
+            assert .5<raw_duration<15,(mode,raw_duration)
+            page.locator('#edProjectSave').click()
+            expect(page.locator('#edProjectDownload')).to_be_visible(timeout=20000)
+            print('PASS recorded WebM imports into editor with browser-confirmed duration',mode,raw_duration,flush=True)
             assert not errors,errors
             print('PASS synthetic real recording + frame decoding:',mode,data,flush=True)
             ctx.close()
