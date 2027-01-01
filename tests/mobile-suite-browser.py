@@ -31,6 +31,23 @@ def main(executable):
             if data['problems'] or data['scroll']>data['width']+3:
                 print('MOBILE OVERFLOW',name,data,flush=True)
                 layout_errors.append((name,data))
+        # Real touch navigation in the compact menu, including search aliases and no result.
+        expect(suite.locator('#hapNav nav')).to_be_hidden()
+        expect(suite.locator('#hapNav [data-view="mapper"]')).to_be_visible()
+        expect(suite.locator('#hapNav [data-view="profile"]')).to_be_visible()
+        suite.locator('#hapModuleFinder').tap()
+        expect(suite.locator('#hapModuleDialog')).to_be_visible()
+        check(suite,'mobile module finder')
+        suite.locator('#hapModuleSearch').fill('armazém')
+        expect(suite.locator('#hapModuleResults button')).to_have_count(1)
+        suite.locator('#hapModuleResults button').tap()
+        expect(suite.locator('#hapModuleDialog')).to_be_hidden()
+        expect(suite.locator('#hapNav [data-tab="growth"]')).to_have_attribute('aria-selected','true')
+        suite.locator('#hapModuleFinder').tap()
+        suite.locator('#hapModuleSearch').fill('zzzz1234')
+        expect(suite.locator('#hapModuleEmpty')).to_be_visible()
+        suite.locator('#hapModuleClose').tap()
+        print('PASS compact mobile navigation, search aliases, active route and empty results',flush=True)
         for width,height in [(393,873),(360,640),(844,390)]:
             suite.set_viewport_size({'width':width,'height':height})
             for attr,val in views:

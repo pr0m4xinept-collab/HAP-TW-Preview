@@ -1,0 +1,42 @@
+/* FIX15: native module finder and smaller mobile command strip. */
+#hapModuleDialog{box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);margin:auto;padding:16px;border:1px solid var(--hap-control-border,var(--hap-line));border-radius:12px;background:var(--hap-panel);color:var(--hap-text);overflow:auto;overscroll-behavior:contain}
+#hapModuleDialog::backdrop{background:rgba(0,0,0,.68)}
+#hapModuleDialog .hap-module-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#hapModuleDialog h2{color:var(--hap-text);font:700 20px/1.3 Arial,sans-serif;margin:0}
+#hapModuleDialog label{display:block;color:var(--hap-muted);font-weight:600;margin:0 0 5px}
+#hapModuleSearch{width:100%;min-height:44px;box-sizing:border-box;font:inherit;background:var(--hap-well)!important;color:var(--hap-text)!important;border:1px solid var(--hap-control-border,var(--hap-line))!important;border-radius:6px;padding:8px 12px}
+#hapModuleResults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+#hapModuleResults section{display:flex;flex-direction:column;gap:5px;min-width:0;background:var(--hap-panel)!important;border:0;padding:0}
+#hapModuleResults h3{margin:0 0 3px;color:var(--hap-muted);font-size:13px;font-weight:600}
+#hapModuleDialog button{min-height:44px;max-width:100%;border-radius:6px;padding:8px;color:var(--hap-text)!important;background:var(--hap-well)!important;border:1px solid var(--hap-control-border,var(--hap-line))!important;white-space:normal;overflow-wrap:anywhere}
+#hapModuleDialog .hap-module-choice{text-align:left;font-size:13px}
+#hapModuleDialog .hap-module-choice[aria-current=page]{background:var(--hap-accent)!important;color:var(--hap-on-accent)!important;border-color:var(--hap-accent)!important}
+#hapModuleDialog :is(button,input):focus-visible{outline:2px solid var(--hap-accent);outline-offset:2px}
+#hapNav #hapModuleFinder::before{display:none}
+#hapNav #hapModuleFinder{border-color:var(--hap-control-border,var(--hap-line));min-height:36px}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ #hapNav.hap-compact-ready{padding:5px;position:static}
+ #hapNav.hap-compact-ready>nav{display:none!important}
+ #hapNav.hap-compact-ready .hap-util{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:0;padding:0;gap:5px}
+ #hapNav.hap-compact-ready .hap-util>button[data-view]:not([data-view=home]):not([data-view=mapper]):not([data-view=profile]){display:none!important}
+ #hapNav.hap-compact-ready .hap-util>button{width:100%;min-height:44px;padding:6px 4px;box-sizing:border-box;font-size:12px}
+ #hapNav.hap-compact-ready #hapModuleFinder{grid-column:2;grid-row:2}
+ #hapNav.hap-compact-ready #hapActive{grid-column:1/-1;text-align:left;overflow-wrap:anywhere}
+ #hapModuleDialog{padding:12px}
+ #hapModuleSearch{font-size:16px}
+}
+@media(max-width:350px){#hapModuleResults{grid-template-columns:1fr}}
+/* Editor sections provide structure without nesting scroll areas or moving any media. */
+#mvrEditor .ed-workspace-nav{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+#mvrEditor .ed-workspace-nav button{flex:1 1 110px;min-height:40px}
+#mvrEditor .ed-workspace-section{padding:12px;margin:12px 0;border:1px solid var(--hap-line);border-radius:9px;background:var(--hap-panel);min-width:0;box-sizing:border-box;scroll-margin-top:8px}
+#mvrEditor .ed-workspace-section h3{margin:0 0 10px;color:var(--hap-text);font-size:15px}
+#mvrEditor .ed-workspace-section .edrow{max-width:100%;min-width:0}
+#mvrEditor #edFxHide{min-height:36px}
+#mvrEditor #edPreviousExport{color:var(--hap-warn);margin:8px 0}
+#mvrEditor #edList{max-width:100%;box-sizing:border-box}
+@media(max-width:700px),(pointer:coarse) and (max-width:1100px){
+ #mvrEditor .ed-workspace-section{padding:8px}
+ #mvrEditor .ed-workspace-nav button{min-height:44px}
+ #mvrEditor #edFxHide{min-height:44px}
+}

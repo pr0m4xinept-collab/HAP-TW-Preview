@@ -43,7 +43,7 @@ const shell=node('div','hap-suite-shell','hap-suite-shell');shell.setAttribute('
 const brand=node('div',null,'hap-shell-brand'),mono=node('img',null,'hap-shell-monogram'),words=node('div');
 mono.src=window.HAP_CREDIT_EMBLEM;mono.alt='Hunters Anti Pest';mono.width=76;mono.height=50;words.append(node('h1',null,'hap-shell-name','TW HAP Tactical Suite'),translated(node('p',null,'hap-shell-module'),isMvr?'MVR · Master Vanguard Recorder':'Centro de comando',isMvr?'MVR · Master Vanguard Recorder':'Command center'));
 brand.append(mono,words);const nav=node('div',null,'hap-shell-actions');
-const suiteUrl=new URL(base);suiteUrl.searchParams.set('v','RC14-Unified-FIX14');
+const suiteUrl=new URL(base);suiteUrl.searchParams.set('v','RC14-Unified-FIX15');
 const settings=new URL(suiteUrl);settings.hash='hap-appearance';
 const creditsUrl=new URL(suiteUrl);creditsUrl.hash='hap-credits';
 const suiteLink=link('hapShellSuite','Tactical Suite','Tactical Suite',suiteUrl,false);
@@ -64,7 +64,7 @@ if(!isMvr){
  appearanceLink.target='_self';appearanceLink.addEventListener('click',e=>{e.preventDefault();openAppearance();});
  new MutationObserver(syncNavigation).observe(document.getElementById('hapNav'),{subtree:true,attributes:true,attributeFilter:['aria-pressed','aria-selected']});syncNavigation();
 }else{const live=document.getElementById('brandLive');if(live)nav.append(live);}
-const credit=node('div',null,'hap-shell-credit');credit.append(node('strong',null,null,'Pr0m4xine'),translated(node('small',null,null),'Design & Desenvolvimento','Design & Development'),node('small',null,null,'A.113 RC14 FIX14 · MVR V3.35'));
+const credit=node('div',null,'hap-shell-credit');credit.append(node('strong',null,null,'Pr0m4xine'),translated(node('small',null,null),'Design & Desenvolvimento','Design & Development'),node('small',null,null,'A.113 RC14 FIX15 · MVR V3.35'));
 shell.append(brand,nav,credit);document.body.prepend(shell);root.classList.add(isMvr?'hap-layout-mvr':'hap-layout-suite');
 // Keep the Suite's original credits logic; MVR opens the same credits in an independent tab.
 if(isMvr){
@@ -96,12 +96,18 @@ function setTheme(doc){
  vars.forEach((v,i)=>r.style.setProperty('--hap-'+v,p[i+1]));
 }
 const mapStyle=window.HAP_MAP_APPEARANCE;
-let mapFrame,reportFrame;
-function syncReport(){const frame=document.getElementById('hapReportFrame');if(!frame)return;if(frame!==reportFrame){reportFrame=frame;frame.addEventListener('load',syncReport);}frame.contentWindow?.postMessage({type:'hap-ui-appearance',theme:state.theme},'*');}
-function syncMap(){
- const frame=document.getElementById('hapMapFrame');if(!frame)return;
- if(frame!==mapFrame){mapFrame=frame;frame.addEventListener('load',syncMap);}
- try{const d=frame.contentDocument;if(!d?.head)return;setTheme(d);if(!d.getElementById('hap-map-theme-layer')){const st=d.createElement('style');st.id='hap-map-theme-layer';st.textContent=mapStyle;d.head.append(st);}window.HAPInstallReadability(d);}catch{}
+let mapFrame,reportFrame,mapDoc,mapTheme,reportTheme;
+function syncReport(event){const frame=document.getElementById('hapReportFrame');if(!frame)return;
+ if(frame!==reportFrame){reportFrame=frame;reportTheme=null;frame.addEventListener('load',syncReport);}
+ if(event?.type!=='load'&&reportTheme===state.theme)return;
+ frame.contentWindow?.postMessage({type:'hap-ui-appearance',theme:state.theme},'*');reportTheme=state.theme;
+}
+function syncMap(){const frame=document.getElementById('hapMapFrame');if(!frame)return;
+ if(frame!==mapFrame){mapFrame=frame;mapDoc=null;frame.addEventListener('load',syncMap);}
+ try{const d=frame.contentDocument;if(!d?.head)return;
+ if(d===mapDoc&&mapTheme===state.theme&&d.getElementById('hap-map-theme-layer'))return;
+ setTheme(d);if(!d.getElementById('hap-map-theme-layer')){const st=d.createElement('style');st.id='hap-map-theme-layer';st.textContent=mapStyle;d.head.append(st);}
+ window.HAPInstallReadability(d);mapDoc=d;mapTheme=state.theme;}catch{}
 }
 function motionState(){
  root.dataset.hapMotion=state.motion&&!reduced.matches?'on':'off';

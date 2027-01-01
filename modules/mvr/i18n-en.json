@@ -201,5 +201,14 @@
   "Tamanho estimado": "Estimated size",
   "Os ajustes de cor não estão disponíveis neste navegador.": "Color adjustments are unavailable in this browser.",
   "Valor de efeito inválido.": "Invalid effect value.",
-  "Não foi possível preparar a imagem.": "Could not prepare the image."
+  "Não foi possível preparar a imagem.": "Could not prepare the image.",
+  "Áreas do editor": "Editor areas",
+  "Segmentos": "Clips",
+  "Imagem e texto": "Image and text",
+  "Projeto": "Project",
+  "Exportação": "Export",
+  "Montagem e cortes": "Sequence and trims",
+  "Guardar e recuperar projeto": "Save and restore project",
+  "Exportar vídeo": "Export video",
+  "O vídeo abaixo é da exportação anterior. Exporta novamente para incluir as alterações.": "The video below is from the previous export. Export again to include your changes."
 }
