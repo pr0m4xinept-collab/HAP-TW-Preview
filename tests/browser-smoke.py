@@ -90,6 +90,16 @@ def run(path, executable, private=False):
             page.locator('#hapMapOrigin').fill('010|020');page.locator('#hapMapOpen').click()
             page.wait_for_function("()=>document.querySelector('#hapMapFrame')?.contentWindow?.HAP_MAP_STARTUP?.state().count === 3",timeout=30000)
             frame=page.frame_locator('#hapMapFrame')
+            if 'function hapIntelPublication(' in source:
+                frame.locator('[data-id="myhome"]').evaluate('(e)=>e.click()')
+                page.wait_for_timeout(500)
+                text=frame.locator('.hm-a24summary').first.text_content()
+                assert 'TestVillage' in text and '100 pontos' in text,text
+                assert 'Desconhecido' not in text and 'Último login' not in text and 'Sem histórico' not in text,text
+                summary=page.evaluate("()=>document.querySelector('#hapMapFrame').contentWindow.HAP_MAP_STARTUP.state().summary")
+                assert 'Publicação: Não confirmada' in summary or 'Publication: Unconfirmed' in summary,summary
+                assert 'Dados: há' not in summary,summary
+                print('PASS village evidence card omits unsupported rows and reports unknown publication date separately')
             if not private and page.locator('#hapGlobalTheme').count():
                 themes=page.locator('#hapGlobalTheme option').evaluate_all('(xs)=>xs.map(x=>x.value)')
                 for theme in themes:

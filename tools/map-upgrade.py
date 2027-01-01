@@ -38,6 +38,7 @@ def upgrade(out):
     mapper=once(mapper,"svg.addEventListener('pointerup',()=>{if(!draft)return;","svg.addEventListener('pointerup',e=>{if(e.pointerId!==hapDrawingPointer)return;hapDrawingPointer=null;if(!draft)return;")
     mapper=once(mapper,"svg.addEventListener('pointercancel',()=>{draft=null;moveObject=null;render();});","for(const ev of ['pointercancel','lostpointercapture'])svg.addEventListener(ev,e=>{if(e.pointerId!==hapDrawingPointer)return;hapDrawingPointer=null;draft=null;moveObject=null;render();});")
     mapper=once(mapper,"draft=null;moveObject=null;mode=m;","hapDrawingPointer=null;draft=null;moveObject=null;mode=m;")
+    mapper=runpy.run_path(str(ROOT/'tools/map-intel-upgrade.py'))['upgrade'](mapper)
     mapper=runpy.run_path(str(ROOT/'tools/performance-upgrade.py'))['upgrade'](mapper)
     out=out[:start]+json.dumps(mapper,ensure_ascii=True,separators=(',',':')).replace('</','<\\/')+out[start+n:]
     out=once(out,"function a73Clamp(){","const hapMobileWindow=()=>matchMedia("+json.dumps(query)+").matches;\nfunction a73Clamp(){if(hapMobileWindow())return;")

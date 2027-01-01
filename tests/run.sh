@@ -19,6 +19,7 @@ node tests/map-bridge.test.cjs
 node tests/home.test.cjs
 node tests/refresh.test.cjs
 node tests/map-affiliation.test.cjs
+node tests/map-intel.test.cjs
 node tests/map-touch.test.cjs
 node tests/map-performance.test.cjs
 node tests/mvr-effects.test.cjs

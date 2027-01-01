@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'), vm=require('node:vm'),fs=require('node:fs');
+const c={};vm.runInNewContext(fs.readFileSync(__dirname+'/../src/map-intel.js','utf8'),c);
+const now=600000,received=540000,meta={village:120000,player:180000,ally:240000};
+assert.equal(c.hapIntelPublication(meta,received,now).minutes,8);
+assert.equal(c.hapIntelPublication({...meta,ally:undefined},received,now),null);
+assert.equal(c.hapIntelPublication({...meta,ally:now},received,now),null);
+assert.equal(c.hapIntelPublication(meta,now+1,now),null);
+const row=Array(15).fill(0);row[12]=100;row[13]=200;row[14]=302;
+assert.equal(c.hapIntelPointChange(row,300).delta,302);
+assert.equal(c.hapIntelPointChange(row,199),null);
+row[14]=-302;assert.equal(c.hapIntelPointChange(row,300).delta,-302);
+row[12]=200;assert.equal(c.hapIntelPointChange(row,300),null);
+const snap={time:received,metrics:{oda:new Map([[1,0]]),odd:new Map([[1,738]]),ods:new Map([[1,15313]])}};
+const raw={oda:'row',odd:'row'};
+assert.equal(JSON.stringify(c.hapIntelScores(snap,raw,received,1)),JSON.stringify([['oda',0],['odd',738]]));
+assert.equal(c.hapIntelScores(snap,raw,now,1).length,0);
+assert.equal(c.hapIntelScores(snap,raw,received,2).length,0);
+console.log('PASS intel: genuine source dates, no invented freshness, valid observation intervals, zero versus absent scores, stale snapshot excluded');
