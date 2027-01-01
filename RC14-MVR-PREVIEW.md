@@ -18,4 +18,6 @@ FIX11: mobile navigation, touch village actions, full app mobile layout, MVR cap
 FIX10: responsive mobile map, touch pan and pinch, independent window and minimap preferences.
 FIX9: 1440p and 2000p editor output, actual encoded dimensions verified, plus FIX8 player-ID tribe affiliation comparisons; local portable MVR project with integrity validation and original media.
 
+FIX23: clicking a village now pins the selection and opens the existing details drawer; the hover card is cleared so it no longer asks the user to click a disappearing tooltip. Hover remains a read-only preview. The preview also surfaces observed change intervals, risk assessments and recorded military events when those verified inputs exist; unsupported facts remain omitted.
+
 Physical capture still requires device validation; public Preview is not private. Tampermonkey.txt remains the original FIX6 backup. No game login, command sending, scraping or unverified online/attack inference is enabled.
