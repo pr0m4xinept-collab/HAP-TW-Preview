@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TW HAP Tactical Suite</title><style>html,body{margin:0;min-height:100%;background:#10202a;color:#eaf5f3;font:14px system-ui,sans-serif}#hapLoader{display:grid;place-items:center;min-height:100vh;text-align:center}#hapLoader small{opacity:.7}</style></head><body><main id="hapLoader"><div><strong>A carregar o TW HAP Tactical Suite…</strong><br><small>Restauro da interface completa</small></div></main><script>
+(async()=>{
+  const parts=['app-full-fix31-001.html','app-full-fix31-002.html','app-full-fix31-003.html','app-full-fix31-004.html','app-full-fix31-005.html','app-full-fix31-006.html','app-full-fix31-007.html','app-full-fix31-008.html','app-full-fix31-009.html','app-full-fix31-010.html','app-full-fix31-011.html','app-full-fix31-012.html','app-full-fix31-013.html'];
+  const stamp='FIX31-'+Date.now();
+  const responses=await Promise.all(parts.map(name=>fetch(name+'?v='+stamp,{cache:'no-store',credentials:'same-origin'})));
+  const bad=responses.find(r=>!r.ok);
+  if(bad) throw new Error('Falha ao carregar o módulo '+bad.url+' ('+bad.status+')');
+  const html=(await Promise.all(responses.map(r=>r.text()))).join('');
+  if(!html.includes('TW HAP Tactical Suite') || !html.includes('hapMapper')) throw new Error('Pacote incompleto');
+  document.open();
+  document.write(html);
+  document.close();
+})().catch(error=>{
+  console.error('[HAP loader]',error);
+  document.getElementById('hapLoader').innerHTML='<div><strong>Não foi possível carregar a aplicação.</strong><br><small>'+String(error.message||error)+'</small><br><button onclick="location.reload()">Tentar novamente</button></div>';
+});
+</script></body></html>
